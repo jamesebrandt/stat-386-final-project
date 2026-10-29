@@ -1,0 +1,24 @@
+# Local environments, credentials, and machine files
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.worktrees/
+
+# Python caches and build artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+
+# Generated website and local app configuration
+_site/
+.quarto/
+.streamlit/secrets.toml
