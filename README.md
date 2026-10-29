@@ -9,8 +9,7 @@ We still have to pin down the data. Two things we already want to keep straight:
 ## Get set up
 
 1. Download Antigravity from https://antigravity.google/download and sign in with the Google account you already use.
-2. This repo is private. Send me your GitHub username and I will add you. That login is separate from Google.
-3. In Antigravity, open the folder where you want the project (Downloads is fine) and paste this into the chat:
+2. In Antigravity, open the folder where you want the project (Downloads is fine) and paste this into the chat:
 
 ```text
 Help me clone https://github.com/jamesebrandt/stat-386-final-project.git
@@ -21,7 +20,7 @@ Do not ask me to paste a password or token into chat.
 After it clones, tell me to open the stat_386_final_project folder itself.
 ```
 
-4. Open that `stat_386_final_project` folder. That is the project.
+3. Open that `stat_386_final_project` folder. That is the project.
 
 ## How we are working
 
