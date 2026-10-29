@@ -4,8 +4,8 @@
 - Status: User-requested setup; private visibility is an agent-selected initial default.
 - Approver and evidence: James requested a new GitHub repo in Downloads, a README,
   agent rules, and records for the technical report. He did not specify visibility.
-- Related session: [Repository setup](../sessions/2026-10-29-james-codex-setup-01a189c2.md).
-- Supersedes / superseded by: None.
+- Related session: [Rewrite the README and the rules](../sessions/2026-10-29-readme-and-rules.md). The long setup note was deleted.
+- Supersedes / superseded by: The long log instructions were dropped later the same day. Short notes in `records/` are enough. See the rewrite session. Issue #1 stays.
 
 ## Context and uncertainty
 

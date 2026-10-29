@@ -3,7 +3,7 @@
 - Recorded: 2026-10-29; James Brandt and Codex; America/Denver.
 - Status: Approved wording for the working question; research scope remains provisional.
 - Approver and evidence: James explicitly selected "Use that working question" in this setup chat.
-- Related session: [Repository setup](../sessions/2026-10-29-james-codex-setup-01a189c2.md).
+- Related session: the setup note that recorded this approval was deleted. See [the rewrite note](../sessions/2026-10-29-readme-and-rules.md).
 - Supersedes / superseded by: Clarifies the original prompt's informal wording; none later recorded.
 
 ## Context and uncertainty
