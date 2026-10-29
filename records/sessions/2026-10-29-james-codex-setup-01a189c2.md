@@ -111,3 +111,21 @@ and future milestone work belong in the linked task overview.
   has not been exercised on another computer.
 - Fresh-clone checks and final remote synchronization are recorded in the project
   tracking issue after they run. This entry does not claim those future outcomes.
+
+## Dated addendum: publication and clone verification (2026-10-29)
+
+- Committed the documentation as `6deecf2182c1f0f8660fde8a0ea1db1aeb448824`.
+  A fresh local clone of that branch passed the documentation validation with a
+  clean working tree.
+- Pushed that commit to GitHub `main` using a normal fast-forward push. An independent
+  HTTPS clone from GitHub fetched that exact commit and passed the same checks:
+  10 Markdown files, 16 local links, balanced fences, whitespace, required README
+  details, exact four-page assignment text, matching PDF hash, and credential-pattern
+  scan. These are documentation checks, not tests of an unimplemented analysis.
+- GitHub metadata confirmed `jamesebrandt/stat-386-final-project` is private with
+  default branch `main`. Confirmed the Downloads main checkout was clean before
+  fast-forwarding it to the published documentation.
+- This evidence-only addendum is committed separately. The tracking issue records
+  the final synchronization and handoff after this final log commit is published.
+  No teammate invitation or external message was sent. Human document review is
+  still unrecorded beyond James's explicit approval of the working question.
