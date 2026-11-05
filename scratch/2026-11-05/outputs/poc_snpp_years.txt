@@ -1,0 +1,51 @@
+################ 2016  (S-NPP only)
+== Match rate by final size class (real vs placebo = coincidence rate)
+               n  matched  placebo  sat_first|matched
+size_class                                           
+<=1 ac      8857    0.011    0.003              0.485
+1-10        1994    0.062    0.006              0.484
+10-100      1197    0.186    0.005              0.413
+100-1k       567    0.379    0.004              0.247
+>1k          324    0.519    0.025              0.208
+overall matched 0.062 placebo 0.005
+
+== Matched incidents with final size >=10 ac: n=619
+lead time (h) quantiles [positive = satellite before official discovery]:
+{0.05: -35.66, 0.1: -22.17, 0.25: -10.72, 0.5: -1.57, 0.75: 0.28, 0.9: 5.88, 0.95: 11.53}
+share satellite-first: 0.299 | share sat-first by >1h: 0.202 | by >6h: 0.097
+
+by cause (final >=10 ac, matched):
+################ 2019  (S-NPP only)
+== Match rate by final size class (real vs placebo = coincidence rate)
+                n  matched  placebo  sat_first|matched
+size_class                                            
+<=1 ac      10323    0.014    0.004              0.476
+1-10         2099    0.063    0.003              0.383
+10-100       1236    0.186    0.009              0.378
+100-1k        643    0.395    0.009              0.370
+>1k           333    0.547    0.021              0.385
+overall matched 0.055 placebo 0.004
+
+== Matched incidents with final size >=10 ac: n=670
+lead time (h) quantiles [positive = satellite before official discovery]:
+{0.05: -35.42, 0.1: -22.42, 0.25: -10.25, 0.5: -0.88, 0.75: 1.33, 0.9: 7.47, 0.95: 22.59}
+share satellite-first: 0.376 | share sat-first by >1h: 0.276 | by >6h: 0.127
+
+by cause (final >=10 ac, matched):
+################ 2023  (S-NPP only)
+== Match rate by final size class (real vs placebo = coincidence rate)
+                n  matched  placebo  sat_first|matched
+size_class                                            
+<=1 ac      17439    0.018    0.004              0.476
+1-10         4165    0.064    0.004              0.410
+10-100       2121    0.191    0.005              0.383
+100-1k        844    0.460    0.012              0.343
+>1k           310    0.535    0.035              0.181
+overall matched 0.052 placebo 0.005
+
+== Matched incidents with final size >=10 ac: n=987
+lead time (h) quantiles [positive = satellite before official discovery]:
+{0.05: -39.05, 0.1: -21.18, 0.25: -9.15, 0.5: -0.92, 0.75: 0.62, 0.9: 6.21, 0.95: 14.83}
+share satellite-first: 0.332 | share sat-first by >1h: 0.22 | by >6h: 0.103
+
+by cause (final >=10 ac, matched):
