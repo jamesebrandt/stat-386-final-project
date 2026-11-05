@@ -1,0 +1,13 @@
+Wien peak wavelength: ground 300 K = 9.7 um, flames 1000 K = 2.9 um
+At 3.9 um, a 1000 K surface is 5,616x brighter than 300 K ground
+At 11.0 um, a 1000 K surface is 29x brighter than 300 K ground
+
+VIIRS 375 m pixel (140,625 m^2) with a small 1000 K fire inside; ground 300 K
+ fire area m^2   fraction  Tb 3.9um (K)  Tb 11um (K) difference
+             0    0.00000         300.0        300.0        0.0
+            10    0.00007         308.4        300.1        8.3
+            50    0.00036         329.4        300.7       28.7
+           100    0.00071         345.1        301.3       43.8
+           500    0.00356         398.6        306.5       92.1
+          1000    0.00711         429.7        312.7      117.0
+          5000    0.03556         527.3        354.6      172.6

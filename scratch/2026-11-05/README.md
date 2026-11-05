@@ -155,3 +155,120 @@ Needs pandas, numpy, scipy, matplotlib, requests.
 - WSTS+ benchmark: https://arxiv.org/abs/2502.12003
 - FPA FOD 6th edition (Short 2022): https://www.fs.usda.gov/rds/archive/catalog/RDS-2013-0009.6
 - CAL FIRE initial attack study using IRWIN 2020-23: https://connectsci.au/wf/article/34/12/WF24160/266073/Assessing-the-suppression-difficulty-of-wildland
+
+---
+
+# Part 2 (same day): history, federal lands, satellite trend, escape risk
+
+## 7. Is there data before 2014?
+
+| Source | Years | Discovery size? | What it does have | Status |
+|---|---|---|---|---|
+| **Forest Service FIRESTAT** (EDW `EDW_FireOccurrenceFIRESTAT_YRLY_01`) | 1986-2019 well covered (~7-15k fires/yr), sparse 1960-85 | No | **Who discovered it** (`fire_detector`), ignition + discovery + initial response + containment times, final acres, cause, WUI flag, local timezone | Public, pulled (329k rows) |
+| FPA FOD 6th ed. (Short 2022) | 1992-2020, all agencies | No | Discovery date/time, final size, cause, location | EDW service was down today; NIFC hosts a 1992-2018 copy |
+| InFORM Fire Occurrence (NIFC) | records from 2000 | Field exists but empty in public view (every year checked) | Discovery date, sizes | Dead end for discovery size |
+| NASA MODIS fire pixels | 2000/2003-present | n/a | Satellite yardstick that stayed the same | Public, pulled 2003-2019 |
+
+So the cell phone era can be studied through **who discovered fires** and **satellite timing**,
+not through discovery size.
+
+## 8. Forest Service fires 1986-2019 (`scripts/firestat_explore.py`, `figures/fig4`)
+
+- Discovery times are local (afternoon peak 14-17 h); `local_timezone` given. Converted to UTC for satellite matching.
+- Detector codes changed 2001-05 (one-digit to two-digit). Grouped into Public, Lookout, Aircraft,
+  Agency/coop staff, Automated/IR/satellite, Unknown. Unknown < 1%.
+
+| Who discovered (share of known) | 1986-90 | 1996-00 | 2006-10 | 2016-19 |
+|---|---|---|---|---|
+| Public | 31.3% | 32.9% | 38.2% | 45.0% |
+| Lookout | 27.2% | 22.4% | 19.5% | 13.6% |
+| Aircraft | 13.5% | 13.4% | 12.7% | 9.7% |
+| Agency/coop staff | 28.0% | 31.2% | 29.6% | 31.4% |
+| Automated/IR/satellite | 0.1% | 0.1% | 0.1% | 0.3% |
+
+- Lightning fires: public 16% to 31%, lookouts 40% to 26%. Human-caused: public ~50% to 56%.
+- Only 16 fires in 34 years list "Satellite detection" as the discoverer.
+- Ignition-to-discovery median: ~1 h human, ~4-6 h lightning, no clear trend. (Ignition is often an estimate.)
+- Share >= 100 ac rose 3.0% to 5.5%; lightning fires >= 10 ac rose 6% to 12%. Fires are not ending smaller.
+- Records per year fall from ~12k (late 1980s) to ~6k (late 2010s); 2016-19 has 39% missing ignition times. Treat late years carefully.
+- Caution: fewer lookouts may reflect staffing cuts, not better public reporting. The data can't separate the two.
+
+## 9. Federal lands in WFIGS (`scripts/wfigs_federal.py`)
+
+Federal = landowner USFS, BLM, NPS, USFWS, BIA.
+- ~10-13k fires/yr; WildCAD dominates (new version "wildcade" from 2023).
+- Landowner is only filled for 51-64% of all WFIGS records before 2020 (100% after), so earlier panel membership is less certain.
+- Defaults still present: 0.1 ac ~60-70%; 1.0 ac 43% in 2021; 0.01 ac creeping in (~8%) from 2022.
+- Share discovered >= 10 ac ~5% flat (2021 artifact 2.6%). Share final >= 100 ac 5-8% flat.
+- BLM: share discovered >= 10 ac fell from ~10% (2015-19) to ~5% (2021-26). Unexplained; check before believing.
+- USFWS refuges ~20% (many in the Southeast and Alaska). California GACCs lowest (~1-2%).
+
+### Which fires escape? (`figures/fig6`)
+Escape = discovered < 10 ac, final >= 100 ac. n = 105,827; 3.86% escape.
+- Discovery size: 1-10 ac 9.2%, 0.1-1 ac 4.5%, <= 0.1 ac 3.0%.
+- Cause: lightning 5.9%, undetermined 3.4%, human 2.2%.
+- Region: Alaska ~35% (policy of monitoring remote fires), Southern 5.5%, N. Rockies 4.8% ... Eastern 1.3%.
+- Month: June 5.0%, Aug 4.6%, July 4.4%; Dec 1.6%. Night discoveries 2.9% vs day 4.0%.
+- Fuel group recorded for only 21%; no sign it leaks the outcome.
+- Gradient boosting with discovery-time facts only (no weather), train 2016-21 / test 2022-25:
+  AUC 0.787; riskiest 10% hold 44% of escapes. Without Alaska: AUC 0.756, 36%. Discovery acres alone: AUC 0.58.
+
+## 10. Satellite-first trend, every year (`scripts/satmatch.py`, `scripts/sat_trend.py`, `figures/fig5`)
+
+Fires with final size >= 10 ac. Match radius 2 km (VIIRS) / 3 km (MODIS); window 48 h before to 72 h after discovery.
+Placebo (coincidence) rates 0.2-3.8% for the main groups, higher in small subgroups. Pooled with 95% Wilson intervals (`outputs/sat_trend_pooled.txt`):
+
+| Comparison | Satellite first | >6 h first |
+|---|---|---|
+| WFIGS all, all VIIRS, 2015-17 → 2023-25 | 32.1% → 40.1% | 12.9% → 11.7% |
+| WFIGS all, S-NPP only, 2015-17 → 2023-25 | 32.1% → 34.7% | 12.9% → 11.0% |
+| WFIGS federal, S-NPP only, 2015-17 → 2023-25 | 25.0% → 30.0% | 12.2% → 12.1% |
+| Forest Service + MODIS, 2003-10 → 2011-19 | 29.9% (27.9-32.0) → 27.2% (25.2-29.2) | **7.5% (6.4-8.8) → 5.1% (4.3-6.2)** |
+| Forest Service + MODIS 2003-19, found by lookout / public / aircraft | 20.6% / 31.6% / 23.6% | 3.6% / 3.8% / 8.4% |
+
+Reading it:
+- More satellites = satellite wins more often (raw +8 points, mostly NOAA-20).
+- With a fixed satellite, official discovery did not get relatively faster 2015-2025 (if anything slightly slower on federal land; could be reporting changes).
+- 2003-2019: fires the satellite saw more than 6 h before anyone reported them became rarer. Consistent with faster public reporting, not proof.
+- NOAA-21 has no FIRMS country files yet (folder `viirs-jpss2` returned nothing).
+
+## 11. Heat and detection physics
+
+See `docs/how-satellites-detect-fire.md` and `scripts/fire_physics.py`. Key computed numbers:
+flames (1000 K) are ~5,600x brighter than ground at 3.9 µm but only ~29x at 11 µm; a 100 m² fire in a
+375 m pixel raises its 3.9 µm temperature by 45 K and its 11 µm temperature by 1.3 K.
+
+## 12. James's ideas from 2026-11-05 and my take
+
+- **Satellite detector for small fires:** Not a good core project. With public satellites the limit is
+  physics and timing (2 passes/day; GOES pixels are 2 km). Feasible ML instead: (a) triage of new satellite
+  fire pixels (new wildfire vs farm burn/known fire), trained by matching FIRMS to incidents; (b) escape-risk
+  ranking at discovery. Either one supports operations.
+- **Vulnerable places:** we can map where fires are both likely to escape and likely to be found late
+  (high satellite-first share). Near-homes (WUI) needs an extra public layer (e.g., SILVIS WUI maps).
+- **Supporting near-future satellites (NGFS, FireSat):** build a documented baseline of "who saw which fire
+  when" for 2003-2025, plus an open matching package, so new systems can be scored on the same yardstick.
+
+## Reproduce (part 2)
+
+```bash
+python scripts/wfigs_pull.py wfigs_wf.csv
+python scripts/firestat_pull.py firestat.csv
+python scripts/probe_history_sources.py
+python scripts/firestat_explore.py firestat.csv
+python scripts/wfigs_federal.py wfigs_wf.csv wfigs
+bash scripts/get_firms.sh FIRMS_DIR   # downloads ~1 GB of public FIRMS files
+python scripts/sat_trend.py wfigs_wf.csv firestat.csv FIRMS_DIR sat_trend.csv   # ~15 min
+python scripts/sat_trend_pooled.py sat_trend.csv
+python scripts/fire_physics.py
+python scripts/make_figures2.py outputs wfigs_wf.csv figures
+```
+
+Extra package needed: scikit-learn.
+
+## More sources
+
+- FIRESTAT yearly metadata: https://data.fs.usda.gov/geodata/edw/edw_resources/meta/S_USA.Fire_Occurrence_FIRESTAT_YRLY.xml
+- FIRESTAT service: https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_FireOccurrenceFIRESTAT_YRLY_01/MapServer/0
+- InFORM Fire Occurrence: https://data-nifc.opendata.arcgis.com/datasets/nifc::inform-fire-occurrence-data-records/about
+- CAL FIRE / Ontario / Alberta initial-attack literature: https://connectsci.au/wf/article/34/12/WF24160/266073/Assessing-the-suppression-difficulty-of-wildland ; https://www.publish.csiro.au/wf/fulltext/WF24104 ; https://pmc.ncbi.nlm.nih.gov/articles/PMC5761846/

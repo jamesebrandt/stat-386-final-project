@@ -1,0 +1,34 @@
+######## Forest Service FIRESTAT yearly
+[(0, 'Fire Occurrence FIRESTAT by Discover Year')]
+maxRecordCount 2000
+['objectid', 'fire_name', 'local_fire_number', 'location', 'township', 'range', 'section', 'sub_section', 'principal_meridian', 'report_unit', 'report_unit_name', 'district', 'fire_number', 'admin_unit', 'admin_unit_name', 'protecting_agency_at_origin', 'protection_unit', 'protection_unit_name', 'ownership_agency_at_origin', 'ownership_unit', 'ownership_unit_name', 'topo_landform_origin', 'state_code', 'state_name', 'county', 'county_name', 'county_state_code', 'fire_management_code', 'poo_latitude', 'poo_longitude', 'lat_deg', 'lat_min', 'lat_sec', 'long_deg', 'long_min', 'long_sec', 'discover_year', 'ignition', 'discovery', 'initial_response', 'fire_detector', 'discovered_by_descr', 'statistical_cause', 'initial_strategy', 'strategy_met', 'objectives', 'complex_fire', 'complex_name', 'contained', 'fire_out', 'agency_acres', 'other_acres_inside', 'other_acres_outside', 'total_acres_burned', 'fire_size_class', 'prescribed_fire', 'prescribed_acres', 'wui_fire', 'wui_acres', 'fire_intensity_level', 'rep_wx_station', 'station_type', 'station_name', 'wind_speed', 'nfdrs_fuel_model', 'other_fuel_model', 'cover_class', 'slope', 'aspect', 'elevation', 'local_timezone', 'record_entry_date', 'submitted_date', 'approved_date', 'created_date', 'last_modified_date', 'shape']
+years/count: [{'attributes': {'mn': '0201', 'mx': '2024', 'n': 329480}}]
+DISCOVERED_BY_DESCR values: [(None, 259434), ("O'LEARY L.O.", 68), ('unk', 45), ('Forest Visitor', 44), ('Campers', 43), ('CWF Patrol', 41), ('land owner', 38), ('Mt. Ord', 38), ('TIMBER MTN', 38), ('called into comm center', 36), ('Camels Hump', 33), ('SCSO', 32), ('Odell Butte', 32), ('S Rogers', 32), ('Colcord Lookout', 31), ('AA12', 31), ('Pisgah L.O.', 30), ('Coolwater Lookout', 26), ('JPLO', 25), ('RESIDENT', 20), ('CFPA', 20), ('AIR ATTACK 09', 20), ('Contractor', 19), ('Bill Williams Lookout', 18), ('Employee', 18)]
+FIRE_DETECTOR values: [('0 -  Others', 87222), ('1 -  Agency Lookout', 67112), ('4 -  Other Agency Employee', 35087), ('3 -  Agency Patrol', 29507), ('7 -  Agency Air Obs', 29258), ('5 -  Planned Coop', 16910), ('41 -  Passerby                 ', 12807), ('8 -  Other Air Obs', 7940), ('11 -  Resident                 ', 6949), ('6 -  Agency Permittee', 6020), (' -  ', 5405), ('42 -  Visitor in area          ', 5273), ('2 -  Non-Agency Lookout', 4439), ('44 -  On duty agency employee  ', 3020), ('71 -  Agency Patrol aircraft', 2542), ('45 -  Cooperator or Coop employ', 2291), ('73 -  Aircraft in vicinity     ', 1284), ('32 -  Coop Agency Patrol', 1224), ('43 -  Neighbor                 ', 1206), ('13 -  Contractor personnel     ', 653), ('72 -  Coop patrol aircraft     ', 404), ('12 -  Tenant, permittee        ', 388), ('25 -  Coop Agency fire guard   ', 296), ('99 -  Unclassified detection   ', 294), ('38 -  Roving non-fire patrol   ', 258)]
+records per discover_year: [('1960', 298), ('1961', 342), ('1962', 282), ('1963', 299), ('1964', 473), ('1965', 519), ('1966', 616), ('1967', 629), ('1968', 560), ('1969', 601), ('1970', 246), ('1971', 328), ('1972', 290), ('1973', 290), ('1974', 499), ('1975', 268), ('1976', 328), ('1977', 270), ('1978', 165), ('1979', 125), ('1980', 130), ('1981', 206), ('1982', 161), ('1983', 128), ('1984', 268), ('1985', 273), ('1986', 10598), ('1987', 13454), ('1988', 12837), ('1989', 11977), ('1990', 11992), ('1991', 10962), ('1992', 11769), ('1993', 7919), ('1994', 14809), ('1995', 9330), ('1996', 11605), ('1997', 7966), ('1998', 9504), ('1999', 11020), ('2000', 11977), ('2001', 11117), ('2002', 9626), ('2003', 10810), ('2004', 8740), ('2005', 7831), ('2006', 11188), ('2007', 9093), ('2008', 7524), ('2009', 7995), ('2010', 7126), ('2011', 7523), ('2012', 7657), ('2013', 7563), ('2014', 6881), ('2015', 7343), ('2016', 6097), ('2017', 6852), ('2018', 5738), ('2019', 5434), ('2020', 327), ('2021', 30), ('2024', 1)]
+1975 n= 268 | ignition: 268 | discovery: 268 | discovered_by: 0 | lat: 257
+1985 n= 273 | ignition: 273 | discovery: 273 | discovered_by: 3 | lat: 261
+1995 n= 9330 | ignition: 9330 | discovery: 9330 | discovered_by: 1 | lat: 9330
+2000 n= 11977 | ignition: 11969 | discovery: 11977 | discovered_by: 2 | lat: 11976
+2005 n= 7831 | ignition: 7783 | discovery: 7831 | discovered_by: 3666 | lat: 7811
+2010 n= 7126 | ignition: 6983 | discovery: 7126 | discovered_by: 4489 | lat: 7109
+2015 n= 7343 | ignition: 5316 | discovery: 7343 | discovered_by: 4960 | lat: 7324
+2020 n= 327 | ignition: 239 | discovery: 327 | discovered_by: 118 | lat: 327
+2023 n= 0 | ignition: 0 | discovery: 0 | discovered_by: 0 | lat: 0
+
+######## InFORM Fire Occurrence (NIFC)
+[(0, 'Incidents')]
+maxRecordCount 2000
+88 ['OBJECTID', 'ABCDMisc', 'ADSPermissionState', 'CalculatedAcres', 'ContainmentDateTime', 'ControlDateTime', 'CreatedBySystem', 'CreatedOnDateTime', 'IncidentSize', 'DiscoveryAcres', 'DispatchCenterID', 'EstimatedCostToDate', 'FinalAcres', 'FinalFireReportApprovedByTitle', 'FinalFireReportApprovedByUnit', 'FinalFireReportApprovedDate', 'FireBehaviorGeneral', 'FireCode', 'FireDepartmentID', 'FireDiscoveryDateTime', 'FireMgmtComplexity', 'FireOutDateTime', 'FSJobCode', 'FSOverrideCode', 'GACC', 'IncidentName', 'IncidentShortDescription', 'IncidentTypeCategory', 'IncidentTypeKind', 'InitialLatitude', 'InitialLongitude', 'InitialResponseDateTime', 'IsFireCauseInvestigated', 'IsFSAssisted', 'IsReimbursable', 'IsTrespass', 'LocalIncidentIdentifier', 'ModifiedOnDateTime', 'PercentContained', 'POOCity', 'POOCounty', 'POODispatchCenterID', 'POOFips', 'POOJurisdictionalAgency', 'POOJurisdictionalUnit', 'POOJurisdictionalUnitParentUnit', 'POOLandownerCategory', 'POOLandownerKind', 'POOProtectingAgency', 'POOProtectingUnit', 'POOState', 'PredominantFuelGroup', 'PredominantFuelModel', 'UniqueFireIdentifier', 'FORID', 'InitialResponseAgencies', 'FireCauseID', 'FireCauseGeneralID', 'FireCauseSpecificID', 'FireCauseSpecificDetailID', 'FireCauseAgeCategoryID', 'FireCauseActivityGroupID', 'GlobalID', 'IsCauseProhibited', 'ModifiedBySystem', 'RelatedIrwinIDs', 'Status', 'AcresBIA', 'AcresBLM', 'AcresBOR', 'AcresDOD', 'AcresDOE', 'AcresNPS', 'AcresUSFS', 'AcresUSFWS', 'AcresForeign', 'AcresTribal', 'AcresCity', 'AcresCounty', 'AcresState', 'AcresPrivate', 'AcresANCSA', 'AcresOtherLocal', 'AcresOtherFederal', 'FireCauseComments', 'CalendarYear', 'AcresANC', 'BeneficialANC']
+date fields: ['FireDiscoveryDateTime']
+1970 n= 860 | with DiscoveryAcres: 0
+1980 n= 0 | with DiscoveryAcres: 0
+1990 n= 0 | with DiscoveryAcres: 0
+2000 n= 24733 | with DiscoveryAcres: 0
+2005 n= 21184 | with DiscoveryAcres: 0
+2010 n= 16393 | with DiscoveryAcres: 0
+2013 n= 16916 | with DiscoveryAcres: 0
+2014 n= 16405 | with DiscoveryAcres: 0
+2016 n= 16946 | with DiscoveryAcres: 0
+2020 n= 60979 | with DiscoveryAcres: 0
+2024 n= 110249 | with DiscoveryAcres: 0

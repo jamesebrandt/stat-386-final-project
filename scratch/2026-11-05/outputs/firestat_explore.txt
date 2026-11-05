@@ -1,0 +1,178 @@
+prescribed_fire values: {'N': 234530, nan: 92338, 'Y': 2612}
+rows 1986-2019: 319857
+
+== Detector code by year-block (counts), to spot coding changes
+block                            label  86-90  91-95  96-00  01-05  06-10  11-15  16-19
+code                                                                                   
+0                          0 -  Others  19033  17126  17135  16056   9651   5089   1724
+1                  1 -  Agency Lookout  15119  12872  10904  10214   7893   6039   3151
+4           4 -  Other Agency Employee   8029   7307   6383   4928   4093   2822    842
+7                  7 -  Agency Air Obs   6611   5559   5317   4916   4013   2360      0
+3                   3 -  Agency Patrol   4087   4843   4680   4470   4328   4115   2817
+5                    5 -  Planned Coop   2846   3329   4193   2982   2100   1034    260
+6                6 -  Agency Permittee   2053   1281    979    600    437    226     63
+8                   8 -  Other Air Obs   1599   1532   1637   1511    914    582     67
+2              2 -  Non-Agency Lookout   1439    877    731    644    375    236     32
+9                 9 -  Infrared Detect     41     61     54     24      7     18     10
+99        99 -  Unclassified detection      1      2      0     26     59     96    108
+                                     -      0      0     54    409      1      2     24
+11                      11 -  Resident      0      0      2    307   2121   2614   1843
+12             12 -  Tenant, permittee      0      0      0     21     90    149    120
+13          13 -  Contractor personnel      0      0      0     24    202    249    173
+10     10 -  Occupant, type unknown/NR      0      0      0      9     73     74     70
+29     29 -  Watchman, not class above      0      0      0      1     10      7      0
+25        25 -  Coop Agency fire guard      0      0      0     23     97     84     89
+24         24 -  Rpt Agency fire guard      0      0      0     21     16      5      0
+23           23 -  Coop Agency Lookout      0      0      0     16     34     42     76
+22            22 -  Rpt Agency Lookout      0      0      0      2     40     32      0
+21       21 -  Building/Property guard      0      0      0      1     15     16     14
+20     20 -  Watchman, type unknown/NR      0      0      0      0      8     14      0
+19     19 -  Occupant, not class above      0      0      0      1     15     24      0
+40     40 -  Non-Occupant, type unk/NR      0      0      0      2      7     13     14
+41                      41 -  Passerby      0      0      1    253   3004   4826   4598
+43                      43 -  Neighbor      0      0      0     31    279    363    522
+31      31 -  Rpt Agency roving patrol      0      0      0     28     34     80      0
+32            32 -  Coop Agency Patrol      0      0      0     38    193    302    686
+38        38 -  Roving non-fire patrol      0      0      0     20     94     76     67
+39     39 -  Roving ptrl, not class ab      0      0      0      0      2     10     15
+30        30 -  Rover, type unknown/NR      0      0      0      0      1      5      5
+50     50 -  Auto detect systm w/alarm      0      0      0      0      7      1      4
+49     49 -  Non-Occupant, not clas ab      0      0      0      0      3      1      0
+45     45 -  Cooperator or Coop employ      0      0      0     84    385    709   1102
+44       44 -  On duty agency employee      0      0      0    134    615    976   1285
+42               42 -  Visitor in area      0      0      0    175   1158   1922   1987
+71        71 -  Agency Patrol aircraft      0      0      0     41    116    927   1455
+60     60 -  Auto det, type unknown/NR      0      0      0      1      2      2      5
+70     70 -  Aerial det, type unkwn/NR      0      0      0      5     22     43      0
+74     74 -  Aircraft on regular route      0      0      0      8     40     60     46
+73          73 -  Aircraft in vicinity      0      0      0     61    221    496    497
+72          72 -  Coop patrol aircraft      0      0      1     31    110    122    140
+75     75 -  Aerial Infrared detection      0      0      0      0      3      6     32
+79     79 -  Aerial det, type unkwn/NR      0      0      1      1      4     46    116
+76           76 -  Satellite detection      0      0      0      0      3      3     10
+80       80 -  Fire detected, no alarm      0      0      0      0      2      1      2
+98     98 -  Detector known, unclassed      0      0      0      5     29     48     50
+
+== Timezone check: discovery hour (as stored), all fires, share %
+{0: 0.8, 1: 0.6, 2: 0.4, 3: 0.3, 4: 0.3, 5: 0.3, 6: 0.5, 7: 1.0, 8: 2.1, 9: 3.6, 10: 4.9, 11: 5.8, 12: 6.8, 13: 7.9, 14: 9.0, 15: 9.8, 16: 9.9, 17: 9.6, 18: 8.3, 19: 6.6, 20: 5.0, 21: 3.3, 22: 2.0, 23: 1.2}
+local_timezone values: {'America/Los_Angeles': 121354, 'America/Denver': 65443, 'America/Phoenix': 36368, 'America/Chicago': 26453, 'America/New_York': 20425, 'America/Boise': 14484, 'US/Pacific': 9456, 'US/Mountain': 6330}
+
+== Ignition vs discovery: share equal, share ignition after discovery, by block
+           n  equal  negative  missing
+block                                 
+86-90  60858  0.003     0.000    0.000
+91-95  54789  0.005     0.000    0.000
+96-00  52072  0.014     0.000    0.000
+01-05  48124  0.025     0.001    0.003
+06-10  42926  0.036     0.000    0.013
+11-15  36967  0.026     0.000    0.075
+16-19  24121  0.000     0.000    0.394
+
+== Cause values: {'1 -  Lightning': 168540, '4 -  Campfire': 43106, '9 -  Miscellaneous': 38338, '7 -  Arson': 30893, '5 -  Debris Burning': 14780, '2 -  Equipment Use': 11315, '3 -  Smoking': 7736, '8 -  Children': 3317, '6 -  Railroad': 1795, ' -  ': 37}
+
+== Size: total_acres_burned quantiles & share thresholds by block
+           n  median    p90  <=0.25ac  >=10ac  >=100ac
+block                                                 
+86-90  60858     0.2  10.00     0.573   0.110    0.030
+91-95  54789     0.1   7.00     0.618   0.089    0.024
+96-00  52072     0.1  10.00     0.592   0.105    0.031
+01-05  48124     0.1   8.00     0.627   0.094    0.032
+06-10  42926     0.1  13.00     0.620   0.113    0.043
+11-15  36967     0.1  12.00     0.650   0.109    0.044
+16-19  24121     0.1  18.68     0.641   0.124    0.055
+
+heaping: top total_acres values {0.1: 50.8, 0.2: 5.9, 0.5: 5.0, 1.0: 4.5, 0.3: 3.9, 0.25: 2.7, 2.0: 2.7, 3.0: 1.7}
+
+== Who discovered Forest Service fires: share % by year-block (Unknown excluded from denominator)
+detector_group  Agency/coop staff  Aircraft  Automated/IR/satellite  Lookout  Public
+block                                                                               
+86-90                        28.0      13.5                     0.1     27.2    31.3
+91-95                        30.6      12.9                     0.1     25.1    31.3
+96-00                        31.2      13.4                     0.1     22.4    32.9
+01-05                        28.0      13.8                     0.1     22.8    35.3
+06-10                        29.6      12.7                     0.1     19.5    38.2
+11-15                        29.4      12.6                     0.1     17.2    40.6
+16-19                        31.4       9.7                     0.3     13.6    45.0
+Unknown share by block: {'86-90': 0.0, '91-95': 0.0, '96-00': 0.1, '01-05': 0.9, '06-10': 0.2, '11-15': 0.4, '16-19': 0.8}
+
+== Same by single year (every 3rd year)
+detector_group  Agency/coop staff  Aircraft  Automated/IR/satellite  Lookout  Public
+year                                                                                
+1986.0                       27.3      13.0                     0.1     28.0    31.5
+1989.0                       27.5      13.4                     0.1     28.4    30.6
+1992.0                       31.1      13.4                     0.1     26.7    28.8
+1995.0                       32.0       9.7                     0.1     22.5    35.7
+1998.0                       32.8      14.4                     0.1     20.5    32.3
+2001.0                       29.0      12.7                     0.0     23.4    34.9
+2004.0                       27.9      14.0                     0.0     25.0    33.1
+2007.0                       28.2      13.6                     0.0     18.5    39.7
+2010.0                       32.8       9.2                     0.0     17.4    40.6
+2013.0                       29.4      14.1                     0.1     18.0    38.5
+2016.0                       33.0       7.1                     0.2     12.4    47.4
+2019.0                       30.3       9.7                     0.2     13.9    45.9
+
+== Lightning vs human: share discovered by Public / Lookout / Aircraft, by block
+Lightning
+detector_group  Public  Lookout  Aircraft  Agency/coop staff
+block                                                       
+86-90             16.4     40.0      19.1               24.5
+91-95             17.2     38.3      19.2               25.2
+96-00             19.7     36.0      19.9               24.4
+01-05             22.6     34.6      20.8               21.9
+06-10             24.0     32.4      20.7               22.9
+11-15             26.9     28.3      21.2               23.5
+16-19             30.7     26.0      18.8               24.0
+Human/other
+detector_group  Public  Lookout  Aircraft  Agency/coop staff
+block                                                       
+86-90             49.5     11.6       6.6               32.2
+91-95             47.3     10.0       5.8               36.7
+96-00             47.7      7.2       6.1               38.9
+01-05             51.3      7.9       5.0               35.7
+06-10             52.9      6.0       4.3               36.7
+11-15             55.9      5.0       3.1               36.0
+16-19             55.7      4.3       2.9               37.0
+
+== Fire size by who discovered it (all years): share >=10 ac, median acres, n
+                             n  median  share_ge10
+detector_group                                    
+Agency/coop staff        94436    0.10       0.110
+Aircraft                 41228    0.20       0.116
+Automated/IR/satellite     299    0.25       0.157
+Lookout                  70768    0.10       0.087
+Public                  112212    0.10       0.106
+Unknown                    914    0.25       0.132
+
+== Ignition->discovery delay (h) where ignition<discovery, median & p75 by block and cause
+                n                median                   p75          
+cause Human/other Lightning Human/other Lightning Human/other Lightning
+block                                                                  
+86-90       27180     33337        0.83      4.00        4.00     19.35
+91-95       25269     29115        0.92      4.98        5.00     19.50
+96-00       24144     27086        1.00      5.92        6.00     20.00
+01-05       20595     25967        1.00      4.50        7.08     19.00
+06-10       19878     20744        1.00      6.62        7.00     20.50
+11-15       15993     17103        0.85      4.38        6.13     18.46
+16-19        8944      5651        1.00      3.00        4.00     17.00
+
+== Discovery->initial response (h), median by block
+           n  median   p75
+block                     
+86-90  60603    0.75  1.92
+91-95  54617    0.67  1.75
+96-00  51798    0.70  1.87
+01-05  47725    0.75  2.00
+06-10  42469    0.75  2.00
+11-15  35479    0.75  2.07
+16-19  18723    0.47  1.10
+
+== Share >=10 ac by year-block and cause
+cause  Human/other  Lightning
+block                        
+86-90        0.166      0.063
+91-95        0.128      0.055
+96-00        0.145      0.069
+01-05        0.127      0.068
+06-10        0.131      0.096
+11-15        0.124      0.096
+16-19        0.124      0.124
