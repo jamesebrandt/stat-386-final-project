@@ -2,7 +2,7 @@
 
 A living one-page summary: where the project is, what we've learned, what we're
 deciding, and what's next. Update it as things change. Details live in the
-linked files. Last updated: 2026-11-05.
+linked files. Last updated: 2026-11-06.
 
 ## In one paragraph
 
@@ -51,6 +51,19 @@ Nothing below is a group decision yet unless it says so.
    A simple model using discovery-time facts (no weather) puts 44% of escapes in its riskiest 10% (AUC 0.79; 0.76 without Alaska).
 
 Evidence, scripts, and figures: [scratch/2026-11-05/README.md](scratch/2026-11-05/README.md).
+
+## Where the field is (Nov 2026)
+
+- **Free satellite data we can use:** NASA FIRMS fire pixels (MODIS 2000s on, VIIRS 2012 on; yearly US files need no key)
+  and NOAA GOES fire detections every 5 minutes since 2018 (public on AWS). US alerts from FIRMS went from ~3 h to under
+  a minute around 2022.
+- **NOAA Next Generation Fire System (NGFS):** AI on GOES imagery, flags fires ~5-30 min after ignition; moving to operations late 2026.
+- **FireSat** (Earth Fire Alliance, Google, Muon Space): satellites built for fires as small as ~5 × 5 m. First 3 launched July 2026;
+  50+ planned by ~2029-30.
+- **AI cameras:** ALERTCalifornia, 1,200+ cameras, AI alerts in all CAL FIRE dispatch centers since Sept 2023.
+- **Deep learning research:** next-day fire spread prediction, smoke detection, burned-area mapping. Too big for our timeline; good "next steps."
+- **Gap we could fill:** no study we found compares satellite first detection with official discovery time across many fires.
+  Sources: scratch README sections 4 and "Sources".
 
 ## Directions we're weighing
 
