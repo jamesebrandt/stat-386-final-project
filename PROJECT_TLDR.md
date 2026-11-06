@@ -2,7 +2,7 @@
 
 A living one-page summary: where the project is, what we've learned, what we're
 deciding, and what's next. Update it as things change. Details live in the
-linked files. Last updated: 2026-11-06.
+linked files. Last updated: 2026-11-06. Rules for changes and merging: `AGENTS.md`.
 
 ## In one paragraph
 
@@ -87,6 +87,7 @@ Evidence, scripts, and figures: [scratch/2026-11-05/README.md](scratch/2026-11-0
 6. Is the outcome still "discovery size," or do we add satellite lead time and "who discovered it"? (Needs group agreement per AGENTS.md.)
 7. Who is the audience: fire managers, policy readers, or the public? This shapes the Streamlit app.
 8. Division of work for the proposal and after.
+9. The repo is private. GitHub Pages and enforced merge rules need a public repo or GitHub Pro (free with the GitHub Student Developer Pack). Which do we want?
 
 ## Next steps
 

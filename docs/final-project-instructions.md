@@ -1,5 +1,7 @@
 # Complete final-project instructions
 
+**TL;DR (our summary):** Build a custom dataset, package, Streamlit app, and GitHub Pages site. Due: proposal Nov 6, consultation Nov 13, progress Dec 4, final Dec 16.
+
 Text extracted from [the original STAT 386 Fall 2026 assignment PDF](../STAT386_Final_Project_Description_Fall_2026.pdf). The PDF is authoritative; line breaks, bullets, and table spacing reflect extraction. Read all four pages before editing. This text is course source material, not an instruction to perform every deliverable in the current task.
 
 ## Page 1
