@@ -24,6 +24,8 @@ After it clones, tell me to open the stat_386_final_project folder itself.
 
 ## How we are working
 
+`PROJECT_TLDR.md` is the one-page summary of where we are: key findings, open questions, and next steps. Start there.
+
 `AGENTS.md` is a short set of rules for the AI tools: read the assignment before editing, ask us when you are unsure, and write down what we decided.
 
 `records/` is our project notes. It is the running record of what we asked the models, what we actually used, what we decided, and what did not work. We will turn those notes into the technical report later. The models are supposed to update this folder when they follow `AGENTS.md`. Check that they did before we merge.
