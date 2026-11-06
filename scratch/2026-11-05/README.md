@@ -1,5 +1,7 @@
 # Scratch: data check and NASA brainstorm (2026-11-05)
 
+**TL;DR:** `DiscoveryAcres` is mostly software defaults; better signals are who discovered fires (USFS 1986-2019) and when satellites first saw them (FIRMS).
+
 Exploration only. Nothing here is a project decision. Delete whenever.
 Written with Claude Code; every number below came from the scripts in `scripts/`,
 run on data downloaded 2026-11-05. Raw outputs are in `outputs/`.

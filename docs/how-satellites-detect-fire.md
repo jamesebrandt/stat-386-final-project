@@ -1,5 +1,7 @@
 # How satellites detect wildfires: it's all about heat
 
+**TL;DR:** Satellites detect fire by heat in mid-infrared light (~4 µm); they can see small fires but miss most because they pass over only ~2x a day.
+
 A plain-language explainer for the group. Numbers marked *computed* come from
 `scratch/2026-11-05/scripts/fire_physics.py` (Planck's law, a simplified model:
 no atmosphere, no sunlight, perfect emitters). Other numbers cite a source.
