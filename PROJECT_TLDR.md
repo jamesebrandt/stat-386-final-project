@@ -3,6 +3,7 @@
 A living one-page summary: where the project is, what we've learned, what we're
 deciding, and what's next. Update it as things change. Details live in the
 linked files. Last updated: 2026-11-06. Rules for changes and merging: `AGENTS.md`.
+Group: James Brandt, AJ Lapicola, Jeremy Ng. Proposal draft: [Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0) (group members only).
 
 ## In one paragraph
 
@@ -22,6 +23,11 @@ Nothing below is a group decision yet unless it says so.
   (cell phone era), focus on federal lands, keep both the raw technology trend and fair
   fixed-satellite comparisons, look at which fires grow large and where detection matters most,
   and find ways to support the coming generation of satellite detection.
+- **Proposal draft questions (2026-11-06, from AJ in group chat; narrow as we go):**
+  1. How has technology improved our ability to recognize wildfires quickly?
+  2. As part of that, can we look at satellite imagery and determine if there's a fire?
+- **Jeremy's idea (2026-11-06):** satellite layers show things records can't (vegetation health, burned area).
+  How accurately can imagery estimate burned area or severity, and what affects that accuracy?
 
 ## Key discoveries so far
 
@@ -91,7 +97,7 @@ Evidence, scripts, and figures: [scratch/2026-11-05/README.md](scratch/2026-11-0
 
 ## Next steps
 
-- [ ] **Nov 6:** Proposal (1-2 pages): question, sources, plan, package, app, website, roles, schedule.
+- [ ] **Nov 6:** Proposal (1-2 pages): question, sources, plan, package, app, website, roles, schedule. Drafting in the [Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0).
 - [ ] Decide core direction and scope (questions 1-2, 6).
 - [ ] Check BLM's apparent drop in fires reported at >=10 ac (2015-19 vs 2021-26): real or reporting?
 - [ ] Sensitivity checks for satellite matching (radius, time window, confidence filter).
@@ -111,3 +117,4 @@ Evidence, scripts, and figures: [scratch/2026-11-05/README.md](scratch/2026-11-0
 | `docs/how-satellites-detect-fire.md` | Heat and satellite detection explainer |
 | `scratch/2026-11-05/` | Exploration scripts, outputs, figures (delete later if not needed) |
 | `records/` | Decisions, sessions, dead ends (for the technical report) |
+| [Proposal Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0) | Proposal draft (outside the repo; shared with group members) |
