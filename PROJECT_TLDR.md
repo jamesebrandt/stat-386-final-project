@@ -97,7 +97,7 @@ Evidence, scripts, and figures: [scratch/2026-11-05/README.md](scratch/2026-11-0
 
 ## Next steps
 
-- [ ] **Nov 6:** Proposal (1-2 pages): question, sources, plan, package, app, website, roles, schedule. Drafting in the [Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0).
+- [ ] **Nov 6:** Proposal (1-2 pages): question, sources, plan, package, app, website, roles, schedule. Drafting in the [Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0); AI-suggested revision in `docs/proposal-draft-by-claude.md`.
 - [ ] Decide core direction and scope (questions 1-2, 6).
 - [ ] Check BLM's apparent drop in fires reported at >=10 ac (2015-19 vs 2021-26): real or reporting?
 - [ ] Sensitivity checks for satellite matching (radius, time window, confidence filter).
@@ -115,6 +115,7 @@ Evidence, scripts, and figures: [scratch/2026-11-05/README.md](scratch/2026-11-0
 |---|---|
 | `docs/final-project-instructions.md` | Assignment text |
 | `docs/how-satellites-detect-fire.md` | Heat and satellite detection explainer |
+| `docs/proposal-draft-by-claude.md` | Proposal revision suggested by Claude (reference; Google Doc is the working copy) |
 | `scratch/2026-11-05/` | Exploration scripts, outputs, figures (delete later if not needed) |
 | `records/` | Decisions, sessions, dead ends (for the technical report) |
 | [Proposal Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0) | Proposal draft (outside the repo; shared with group members) |
