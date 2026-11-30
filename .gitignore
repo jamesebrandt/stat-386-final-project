@@ -22,3 +22,6 @@ dist/
 _site/
 .quarto/
 .streamlit/secrets.toml
+
+# Raw downloaded data in scratch
+scratch/*/data/
