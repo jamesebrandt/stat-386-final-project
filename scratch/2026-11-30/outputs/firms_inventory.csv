@@ -1,0 +1,4 @@
+sensor,year,file,rows,size_mb,columns
+viirs-snpp,2025,viirs-snpp_2025_United_States.csv,469809,35.72,"latitude,longitude,bright_ti4,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_ti5,frp,daynight,type"
+viirs-jpss1,2025,viirs-jpss1_2025_United_States.csv,485403,37.84,"latitude,longitude,bright_ti4,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_ti5,frp,daynight,type"
+modis,2019,modis_2019_United_States.csv,107213,8.16,"latitude,longitude,brightness,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_t31,frp,daynight,type"
