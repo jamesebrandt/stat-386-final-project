@@ -2,7 +2,7 @@
 
 A living one-page summary: where the project is, what we've learned, what we're
 deciding, and what's next. Update it as things change. Details live in the
-linked files. Last updated: 2026-11-06. Rules for changes and merging: `AGENTS.md`.
+linked files. Last updated: 2026-12-01. Rules for changes and merging: `AGENTS.md`.
 Group: James Brandt, AJ Lapicola, Jeremy Ng. Proposal draft: [Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0) (group members only).
 
 ## In one paragraph
@@ -116,6 +116,7 @@ Evidence, scripts, and figures: [scratch/2026-11-05/README.md](scratch/2026-11-0
 | `docs/final-project-instructions.md` | Assignment text |
 | `docs/how-satellites-detect-fire.md` | Heat and satellite detection explainer |
 | `docs/proposal-draft-by-claude.md` | Proposal revision suggested by Claude (reference; Google Doc is the working copy) |
+| `data/wfigs_utah_2015_2024/` | Script to pull Utah 2015–2024 WFIGS wildfire incidents (JSON output gitignored) |
 | `scratch/2026-11-05/` | Exploration scripts, outputs, figures (delete later if not needed) |
 | `records/` | Decisions, sessions, dead ends (for the technical report) |
 | [Proposal Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0) | Proposal draft (outside the repo; shared with group members) |
