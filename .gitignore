@@ -23,5 +23,6 @@ _site/
 .quarto/
 .streamlit/secrets.toml
 
-# Raw downloaded data in scratch
+# Raw downloaded data
 scratch/*/data/
+data/wfigs_utah_2015_2024/wfigs_utah_2015_2024.json
