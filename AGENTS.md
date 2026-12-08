@@ -2,7 +2,7 @@
 
 Start here: this file, then `PROJECT_TLDR.md` (status, open questions, next steps, file map), then the assignment.
 
-Read the final project instructions before you edit anything. The assignment is `STAT386_Final_Project_Description_Fall_2026.pdf`. A text copy is in `docs/final-project-instructions.md`.
+Read the final project instructions before you edit anything. The assignment is `docs/STAT386_Final_Project_Description_Fall_2026.pdf`. A text copy is in `docs/final-project-instructions.md`.
 
 Ask about anything you are unsure about, especially before you change the project. Wait for an answer before you make that change.
 
