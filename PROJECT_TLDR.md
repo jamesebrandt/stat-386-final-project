@@ -1,6 +1,6 @@
 # Project TLDR
 
-**TL;DR:** Utah wildfires 2015–2024: we build "satellite fires" from NASA FIRMS heat pixels, match them to the official WFIGS records, and ask which fires satellites see and how early. Package, data, EDA and a draft app exist; the website, report and deployment are left (due Dec 16).
+**TL;DR:** Utah wildfires 2015–2024: we build "satellite fires" from NASA FIRMS heat pixels, match them to the official WFIGS records, and ask which fires satellites see and how early. Package, data, EDA and a draft app ([firelink.streamlit.app](https://firelink.streamlit.app/)) exist; the website and report are left (due Dec 16).
 
 Last updated: 2026-12-08. Rules for changes and merging: `AGENTS.md`.
 Group: James Brandt, AJ Lapicola, Jeremy Ng. Proposal: [Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0) (group members only).
@@ -75,9 +75,10 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 ## Next steps
 
 - [ ] Group review of the satellite-first join, findings and draft app.
-- [ ] Deploy the Streamlit app: repo is ready (`app/requirements.txt`, tested in a clean Python 3.12 env). A repo
-      admin signs in at share.streamlit.io with GitHub, clicks Create app, and picks branch `main`, file
-      `app/streamlit_app.py`. Then link the URL here and on the site.
+- [x] Deployed the app on Streamlit Community Cloud: <https://firelink.streamlit.app/> (from `main`,
+      `app/streamlit_app.py`; redeploys on each merge to `main`).
+- [ ] Make the app public (on the app: **Share** → **Make this app public**). Apps from a private repo start
+      private, so graders can't open it yet. Community Cloud allows only one private app per workspace.
 - [ ] GitHub Pages site (Quarto): technical report, package docs, executed tutorial, links to data, repo and app.
 - [ ] Rewrite `README.md` (install, reproduce, links). Not yet: waiting on the site.
 - [ ] Spot-check matches: perimeter-less fires with many pieces, recurring hot spots, a sample of unmatched big fires.
@@ -96,7 +97,7 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 | `data/processed/` | Clean tables the notebooks and app read (committed, 7.7 MB) |
 | `notebooks/01_point_join_eda.ipynb` | The group's first point join, sign bug fixed |
 | `notebooks/02_satellite_fire_eda.ipynb` | EDA of the satellite-first join; figures in `notebooks/figures/` |
-| `app/streamlit_app.py` | Draft app: `uv sync --extra app`, then `uv run streamlit run app/streamlit_app.py` |
+| `app/streamlit_app.py` | Draft app, live at <https://firelink.streamlit.app/>. Locally: `uv sync --extra app`, then `uv run streamlit run app/streamlit_app.py` |
 | `app/requirements.txt` | Dependencies Streamlit Community Cloud installs for the hosted app |
 | `website/` | GitHub Pages site (not started) |
 | `docs/` | Assignment (PDF + text), proposal PDF, satellite-detection explainer |

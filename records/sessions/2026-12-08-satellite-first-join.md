@@ -59,3 +59,6 @@
 - Claude cannot sign in to Streamlit Community Cloud, so a repo admin has to click deploy.
 - Matches (wildfire records, 11,419): point join 543 (4.8%), satellite-first S-NPP 587 (5.1%), all satellites
   731 (6.4%).
+- Deploy: the first attempt said "repository does not exist" because Streamlit had no access to private repos;
+  fixed by linking GitHub with private-repo access. Live at https://firelink.streamlit.app/, but private by
+  default (private repo), so it still needs to be made public for graders.
