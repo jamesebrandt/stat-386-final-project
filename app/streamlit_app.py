@@ -5,12 +5,16 @@ Run from the repository root:
     uv sync --extra app
     uv run streamlit run app/streamlit_app.py
 
+Hosted on Streamlit Community Cloud with entrypoint ``app/streamlit_app.py``; it installs
+``app/requirements.txt`` and imports firelink from ``src/``.
+
 Reads the processed tables in data/processed/ (built by `uv run firelink-build`) and uses the
 firelink package for every summary it shows.
 """
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import altair as alt
@@ -19,7 +23,11 @@ import pandas as pd
 import pydeck as pdk
 import streamlit as st
 
-import firelink as fl
+try:
+    import firelink as fl
+except ModuleNotFoundError:  # hosted copy (e.g. Streamlit Community Cloud): use the package in ../src
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+    import firelink as fl
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "processed"
 COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
