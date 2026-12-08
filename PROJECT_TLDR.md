@@ -1,122 +1,101 @@
 # Project TLDR
 
-A living one-page summary: where the project is, what we've learned, what we're
-deciding, and what's next. Update it as things change. Details live in the
-linked files. Last updated: 2026-12-01. Rules for changes and merging: `AGENTS.md`.
-Group: James Brandt, AJ Lapicola, Jeremy Ng. Proposal draft: [Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0) (group members only).
+**TL;DR:** Utah wildfires 2015–2024: we build "satellite fires" from NASA FIRMS heat pixels, match them to the official WFIGS records, and ask which fires satellites see and how early. Package, data, EDA and a draft app exist; the website, report and deployment are left (due Dec 16).
 
-## In one paragraph
+Last updated: 2026-12-08. Rules for changes and merging: `AGENTS.md`.
+Group: James Brandt, AJ Lapicola, Jeremy Ng. Proposal: [Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0) (group members only).
+Nothing here is a group decision unless it says so.
 
-We're studying how detection technology (cell phones, lookouts, aircraft, satellites)
-relates to how early wildfires get found. The first data check showed that the obvious
-measure, `DiscoveryAcres` in the federal incident feed (WFIGS, 2014 onward), is mostly software
-defaults, so a naive "fires are caught smaller" trend would be fake. Better signals are
-**who discovered the fire** (Forest Service records back to 1986) and **when a satellite first
-saw the fire's heat compared with the official discovery time** (NASA FIRMS, 2003 onward).
-Nothing below is a group decision yet unless it says so.
+## The question and scope
 
-## The question
+- **Scope (group decision 2026-12-03, after meeting Dr. Kerby):** Utah, 2015–2024, NIFC WFIGS incident records
+  joined to NASA FIRMS active-fire detections. No raw imagery, no burned-area estimates.
+  See [the decision](records/decisions/2026-12-03-scope-narrowing.md).
+- **Working question on record (2026-10-29):** Are wildfires being discovered at smaller sizes over time, and how
+  might detection technology relate? The analysis now measures *whether a satellite saw each fire* and
+  *satellite lead time* (official discovery − first satellite detection). The group should reword the question
+  to match (open question 1).
+- **Prescribed burns (James, 2026-12-08):** main analysis uses wildfire records only; a with-prescribed-burns
+  version is shown for comparison.
 
-- **Approved working question (2026-10-29):** Are wildfires being discovered at smaller sizes
-  over time, and how might improvements in detection and communication technology relate to that trend?
-- **James's current leaning (2026-11-05, not yet group-approved):** look at the long history
-  (cell phone era), focus on federal lands, keep both the raw technology trend and fair
-  fixed-satellite comparisons, look at which fires grow large and where detection matters most,
-  and find ways to support the coming generation of satellite detection.
-- **Proposal draft questions (2026-11-06, from AJ in group chat; narrow as we go):**
-  1. How has technology improved our ability to recognize wildfires quickly?
-  2. As part of that, can we look at satellite imagery and determine if there's a fire?
-- **Jeremy's idea (2026-11-06):** satellite layers show things records can't (vegetation health, burned area).
-  How accurately can imagery estimate burned area or severity, and what affects that accuracy?
+## How the join works (satellite-first, built 2026-12-08)
 
-## Key discoveries so far
+1. Clean WFIGS records (11,419 wildfires, 555 prescribed) and FIRMS pixels (112,154 inside Utah from S-NPP,
+   NOAA-20, Terra, Aqua).
+2. Chain vegetation-fire pixels into **satellite fires**: pixels within 1.5 km and 72 h of each other join up
+   (2 km for the all-satellite version). S-NPP gives 4,651 satellite fires.
+3. Match each satellite fire to the record it most likely belongs to: inside the mapped perimeter (+1 km), or
+   within a radius that grows with final size (2 km minimum, 25 km cap), from 3 days before discovery to 1 day
+   after the fire's end (out time, else containment). If several records qualify, the one discovered closest in time wins. A big fire can
+   collect many satellite fires.
+4. Label what's left over: recurring hot spot (same ~750 m cell lit on 8+ days across 3+ years, likely flares
+   and industry), single pixel, or unmatched.
 
-1. **`DiscoveryAcres` is mostly defaults.** 45% of values are exactly 0.1 ac; CA dispatch software
-   records 0.01 ac (92% of CA fires 2023-25); WildCAD recorded 1.0 ac for 45% of federal fires in 2021.
-2. **WFIGS coverage doubles 2015-2025** as agencies join. National trends mix in new reporters.
-3. **Federal lands are steadier** (~10-13k fires/yr, mostly one dispatch system). Share first
-   reported at >=10 ac: ~5%, flat. Share ending >=100 ac: 5-8%, flat.
-4. **Pre-2014 data exists, but not discovery size.** Forest Service FIRESTAT (1986-2019,
-   ~320k fires) has who-discovered-it, ignition and discovery times, and final size.
-5. **The public replaced lookouts.** For Forest Service fires, public reports rose from 31% (1986-90)
-   to 45% (2016-19); lookouts fell from 27% to 14%. For lightning fires: public 16% to 31%, lookouts 40% to 26%.
-6. **But fires aren't ending smaller.** Forest Service fires reaching 100+ ac rose from 3% to 5.5%.
-   Ignition-to-discovery time is flat (median ~1 h human-caused, ~4-6 h lightning).
-7. **Satellites see heat, and mostly big fires.** A 100 m² fire makes a 375 m pixel look 44 K hotter
-   at 4 µm but only 1 K hotter at 11 µm. That's how detection works. Satellites match 3% of fires that
-   stay under 1 ac vs 54-58% of fires over 100 ac, mainly because they pass over only ~2x a day.
-   See [docs/how-satellites-detect-fire.md](docs/how-satellites-detect-fire.md).
-8. **Satellite vs. official discovery (fires >=10 ac):**
-   - Raw, all satellites: satellite first 32% (2015-17) to 40% (2023-25). Mostly from adding NOAA-20 in 2018.
-   - Fixed satellite (S-NPP only): 32% to 35%. Federal lands: 25% to 30%.
-   - Forest Service vs MODIS 2003-2019: satellite first flat (~28-30%), but satellite >6 h ahead fell
-     from 7.5% to 5.1%. Long-hidden fires became rarer.
-   - Lookouts beat the satellite more often than public callers (satellite first 21% vs 32%).
-9. **Which fires escape?** Of fires caught under 10 ac on federal land, 3.9% grow past 100 ac.
-   Lightning 5.9% vs human 2.2%; Alaska ~35% (monitoring policy); June-Aug riskiest.
-   A simple model using discovery-time facts (no weather) puts 44% of escapes in its riskiest 10% (AUC 0.79; 0.76 without Alaska).
+The group's first join (pixels within 2 km, 48 h before to 72 h after discovery) is kept as a comparison and
+reproduces its 543 matches. Its lead-time sign was flipped in the old notebook; fixed.
 
-Evidence, scripts, and figures: [scratch/2026-11-05/README.md](scratch/2026-11-05/README.md).
+## Key findings so far (exploratory)
 
-## Where the field is (Nov 2026)
+1. **Size decides almost everything.** 65% of wildfire records end at ≤0.25 acres; satellites see ~1% of those.
+   For 1,000+ acre fires: 72% (first join), 87% (satellite-first, S-NPP), 89% (all satellites).
+2. **Satellites rarely beat people.** Median lead time −1.8 h (satellite after the report); the satellite is
+   first for 19% of matched fires. Most fires are reported in the afternoon, after the ~2 pm pass. The satellite
+   is first most often for fires reported 4–8 am (13 of 23).
+3. **Overall match rate:** 4.8% (first join), 5.1% (satellite-first S-NPP), 6.4% (all satellites).
+4. **Newer satellites help (2018–2024, fires 10+ ac):** seen 289 (S-NPP) → 346 (+NOAA-20) → 355 (+MODIS);
+   median lead −2.5 h → −1.2 h. NOAA-21 is not in FIRMS' yearly files.
+5. **Most satellite fires are not wildfire records.** Of 4,651 S-NPP satellite fires, 821 match a wildfire record;
+   1,273 are recurring hot spots (Uinta Basin oil and gas, Wasatch Front; weak and mostly at night); 98 match
+   prescribed-burn records (82 of 555 RX records seen, 15%).
+6. **Big fires the first join missed (190 of 100+ ac):** 45 found by the satellite-first join, 38 seen only by
+   NOAA-20 or MODIS, 19 contained before the next S-NPP pass, 23 cloudy at half or more of passes, 65 unexplained.
+7. **One fire, many satellite fires:** Dollar Ridge (2018, 70,003 ac) splits into 10 satellite fires, all inside
+   its perimeter.
 
-- **Free satellite data we can use:** NASA FIRMS fire pixels (MODIS 2000s on, VIIRS 2012 on; yearly US files need no key)
-  and NOAA GOES fire detections every 5 minutes since 2018 (public on AWS). US alerts from FIRMS went from ~3 h to under
-  a minute around 2022.
-- **NOAA Next Generation Fire System (NGFS):** AI on GOES imagery, flags fires ~5-30 min after ignition; moving to operations late 2026.
-- **FireSat** (Earth Fire Alliance, Google, Muon Space): satellites built for fires as small as ~5 × 5 m. First 3 launched July 2026;
-  50+ planned by ~2029-30.
-- **AI cameras:** ALERTCalifornia, 1,200+ cameras, AI alerts in all CAL FIRE dispatch centers since Sept 2023.
-- **Deep learning research:** next-day fire spread prediction, smoke detection, burned-area mapping. Too big for our timeline; good "next steps."
-- **Gap we could fill:** no study we found compares satellite first detection with official discovery time across many fires.
-  Sources: scratch README sections 4 and "Sources".
+Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 
-## Directions we're weighing
+## Known limitations
 
-- **A. Satellite detection report card (baseline before FireSat).** For every fire: did a satellite
-  see it, how early, how hot? Trends raw and fixed-satellite. A reusable yardstick to score new systems later.
-- **B. Who finds fires, 1986-2019.** The cell phone and lookout story from Forest Service records.
-- **C. Where detection matters most.** Combine escape risk with "satellite first" (places where people
-  find fires late and fires tend to grow). A map for where faster detection would pay off.
-- **D. Optional ML:** escape-risk model, or a classifier that sorts new satellite fire pixels into
-  "likely new wildfire" vs. farm burn / known fire.
-- **Not recommended as the core:** training a new image-based detector for tiny fires. Existing satellites
-  miss small fires mainly because of timing, not image analysis. Good "next steps" material.
+- `IncidentSize` is the **final** size, not the size when first reported. We do not analyze `DiscoveryAcres`
+  (mostly software defaults; see [the Nov 5 data check](records/sessions/2026-11-05-data-check-and-nasa-brainstorm.md)).
+- 342 wildfire records have perimeters. Fires without one use the radius over their whole active period, which can pull in
+  nearby fires (East Fork 2020 collected 48 pieces this way; plausible but unchecked).
+- Recurring hot spots are "likely" flares or industry; no site was checked.
+- NASA POWER weather is a coarse grid; cloud results are rough.
+- Polar satellites pass ~2x a day each, so small, quickly contained fires are mostly invisible by design.
 
-## Open questions for James and the group
+## Open questions for the group
 
-1. Which direction (A-D, or a mix) should be the core? A + B + C fit together well.
-2. Scope: whole US, the West, or one state such as Utah?
-3. Is a historical chapter from Forest Service FIRESTAT (1986-2019) worth adding?
-4. What does "vulnerable" mean to us: near homes (needs a wildland-urban interface map), likely to escape, or likely to be found late?
-5. Do we want the ML piece? If so, escape risk or satellite-alert triage?
-6. Is the outcome still "discovery size," or do we add satellite lead time and "who discovered it"? (Needs group agreement per AGENTS.md.)
-7. Who is the audience: fire managers, policy readers, or the public? This shapes the Streamlit app.
-8. Division of work for the proposal and after.
-9. The repo is private. GitHub Pages and enforced merge rules need a public repo or GitHub Pro (free with the GitHub Student Developer Pack). Which do we want?
+1. Reword the working question to match what we measure (seen or not, lead time)? Needs group agreement.
+2. Main join: satellite-first S-NPP only (same satellite all 10 years) or all satellites? The app and notebooks
+   default to S-NPP only.
+3. What goes in the report vs. the app (e.g. the big-unmatched-fires weather check)?
+4. Division of work through Dec 16.
 
 ## Next steps
 
-- [ ] **Nov 6:** Proposal (1-2 pages): question, sources, plan, package, app, website, roles, schedule. Drafting in the [Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0); AI-suggested revision in `docs/proposal-draft-by-claude.md`.
-- [ ] Decide core direction and scope (questions 1-2, 6).
-- [ ] Check BLM's apparent drop in fires reported at >=10 ac (2015-19 vs 2021-26): real or reporting?
-- [ ] Sensitivity checks for satellite matching (radius, time window, confidence filter).
-- [ ] Check FIRESTAT ignition times (how many are estimates) and the 2001-05 detector code change.
-- [ ] Look at weather data (gridMET or Open-Meteo) for escape risk.
-- [ ] Look at GOES 5-minute fire data for one region (bigger lift).
-- [ ] **Nov 13:** Consultation (bring proposal, repo link, data sample, questions).
-- [ ] Start the Python package: data pulls, cleaning, satellite matching, summaries.
-- [ ] **Dec 4:** Progress update with preliminary figures and Streamlit prototype.
-- [ ] **Dec 16:** Final project website.
+- [ ] Group review of the satellite-first join, findings and draft app.
+- [ ] Deploy the Streamlit app (Streamlit Community Cloud needs a requirements file; untested).
+- [ ] GitHub Pages site (Quarto): technical report, package docs, executed tutorial, links to data, repo and app.
+- [ ] Rewrite `README.md` (install, reproduce, links). Not yet: waiting on the site.
+- [ ] Spot-check matches: perimeter-less fires with many pieces, recurring hot spots, a sample of unmatched big fires.
+- [ ] Fresh-environment check: `uv sync`, `uv run firelink-build`, `uv run pytest`.
+- [ ] **Dec 16:** submit the website URL.
 
 ## Where things are
 
 | Path | What |
 |---|---|
-| `docs/final-project-instructions.md` | Assignment text |
-| `docs/how-satellites-detect-fire.md` | Heat and satellite detection explainer |
-| `docs/proposal-draft-by-claude.md` | Proposal revision suggested by Claude (reference; Google Doc is the working copy) |
-| `data/wfigs_utah_2015_2024/` | Script to pull Utah 2015–2024 WFIGS wildfire incidents (JSON output gitignored) |
-| `scratch/2026-11-05/` | Exploration scripts, outputs, figures (delete later if not needed) |
+| `src/firelink/` | The package: `acquire` (downloads), `clean`, `events` (satellite fires), `match` (both joins), `analyze`, `build` (one-command pipeline), `data` (load processed tables), `plots`, `geo` |
+| `tests/` | `uv run pytest` (16 tests on small synthetic data) |
+| `data/README.md` | Data dictionary, sources, how to rebuild |
+| `data/raw/firms_snpp_utah_archive/` | FIRMS S-NPP archive for Utah (committed) |
+| `data/raw/downloads/` | Everything else `firelink-build` downloads (gitignored) |
+| `data/processed/` | Clean tables the notebooks and app read (committed, 7.7 MB) |
+| `notebooks/01_point_join_eda.ipynb` | The group's first point join, sign bug fixed |
+| `notebooks/02_satellite_fire_eda.ipynb` | EDA of the satellite-first join; figures in `notebooks/figures/` |
+| `app/streamlit_app.py` | Draft app: `uv sync --extra app`, then `uv run streamlit run app/streamlit_app.py` |
+| `website/` | GitHub Pages site (not started) |
+| `docs/` | Assignment (PDF + text), proposal PDF, satellite-detection explainer |
 | `records/` | Decisions, sessions, dead ends (for the technical report) |
-| [Proposal Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0) | Proposal draft (outside the repo; shared with group members) |
+| `scratch/<date>/` | Exploration (empty now; old folders deleted 2026-12-08, still in git history) |

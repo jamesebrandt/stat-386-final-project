@@ -3,7 +3,7 @@
 **TL;DR:** Satellites detect fire by heat in mid-infrared light (~4 µm); they can see small fires but miss most because they pass over only ~2x a day.
 
 A plain-language explainer for the group. Numbers marked *computed* come from
-`scratch/2026-11-05/scripts/fire_physics.py` (Planck's law, a simplified model:
+`scratch/2026-11-05/scripts/fire_physics.py`, now deleted but in git history before 2026-12-08 (Planck's law, a simplified model:
 no atmosphere, no sunlight, perfect emitters). Other numbers cite a source.
 
 ## 1. Satellites don't "see" fire. They measure heat.

@@ -23,6 +23,10 @@ _site/
 .quarto/
 .streamlit/secrets.toml
 
-# Raw downloaded data
+# Raw downloaded data (re-create with `uv run firelink-build`)
 scratch/*/data/
-data/wfigs_utah_2015_2024/wfigs_utah_2015_2024.json
+data/raw/downloads/
+data/wfigs_utah_2015_2024/
+# Output of the old point join (now firelink.point_match); never commit it
+data/joined_wfigs_utah_2015_2024_with_firms.json
+data/**/joined_*.json
