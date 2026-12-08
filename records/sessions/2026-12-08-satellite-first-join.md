@@ -49,3 +49,13 @@
 - Reword the working question to match what we measure.
 - Deploy the app; build the website. Delete the 3 merged branches and decide on going public (commit emails become
   visible) from github.com.
+
+## Follow-up: deploy setup (same day)
+
+- Asked: deploy the app; how many matches now?
+- Added `app/requirements.txt` (Community Cloud reads a dependency file next to the app before the root
+  `uv.lock`) and made the app import `firelink` from `src/` when it is not installed. Tested in a clean Python 3.12
+  env from a fresh copy of the repo: all tabs load, AppTest passes.
+- Claude cannot sign in to Streamlit Community Cloud, so a repo admin has to click deploy.
+- Matches (wildfire records, 11,419): point join 543 (4.8%), satellite-first S-NPP 587 (5.1%), all satellites
+  731 (6.4%).

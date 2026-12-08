@@ -75,7 +75,9 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 ## Next steps
 
 - [ ] Group review of the satellite-first join, findings and draft app.
-- [ ] Deploy the Streamlit app (Streamlit Community Cloud needs a requirements file; untested).
+- [ ] Deploy the Streamlit app: repo is ready (`app/requirements.txt`, tested in a clean Python 3.12 env). A repo
+      admin signs in at share.streamlit.io with GitHub, clicks Create app, and picks branch `main`, file
+      `app/streamlit_app.py`. Then link the URL here and on the site.
 - [ ] GitHub Pages site (Quarto): technical report, package docs, executed tutorial, links to data, repo and app.
 - [ ] Rewrite `README.md` (install, reproduce, links). Not yet: waiting on the site.
 - [ ] Spot-check matches: perimeter-less fires with many pieces, recurring hot spots, a sample of unmatched big fires.
@@ -95,6 +97,7 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 | `notebooks/01_point_join_eda.ipynb` | The group's first point join, sign bug fixed |
 | `notebooks/02_satellite_fire_eda.ipynb` | EDA of the satellite-first join; figures in `notebooks/figures/` |
 | `app/streamlit_app.py` | Draft app: `uv sync --extra app`, then `uv run streamlit run app/streamlit_app.py` |
+| `app/requirements.txt` | Dependencies Streamlit Community Cloud installs for the hosted app |
 | `website/` | GitHub Pages site (not started) |
 | `docs/` | Assignment (PDF + text), proposal PDF, satellite-detection explainer |
 | `records/` | Decisions, sessions, dead ends (for the technical report) |
