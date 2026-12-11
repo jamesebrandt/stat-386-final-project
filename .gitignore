@@ -1,0 +1,32 @@
+# Local environments, credentials, and machine files
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.worktrees/
+
+# Python caches and build artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+
+# Generated website and local app configuration
+_site/
+.quarto/
+.streamlit/secrets.toml
+
+# Raw downloaded data (re-create with `uv run firelink-build`)
+scratch/*/data/
+data/raw/downloads/
+data/wfigs_utah_2015_2024/
+# Output of the old point join (now firelink.point_match); never commit it
+data/joined_wfigs_utah_2015_2024_with_firms.json
+data/**/joined_*.json
