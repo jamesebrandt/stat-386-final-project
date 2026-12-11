@@ -1,0 +1,82 @@
+---
+title: "Technical Report"
+subtitle: "Satellite Fire Detection vs. Official Wildfire Reporting in Utah (2015–2024)"
+toc: true
+number-sections: true
+---
+
+<!-- Outline based on records/technical-report-outline.md and STAT 386 final project requirements.
+     Assumes satellite-first S-NPP join as primary, with all-satellites and point-join comparisons. -->
+
+## Question, Motivation, and Scope
+
+- **Why wildfire discovery matters:** `[TBD: context on early wildfire detection and reporting]`
+- **Agreed scope:**
+  - Region and years: Utah, 2015–2024
+  - Population & comparison: NIFC WFIGS wildfire (`WF`) records (primary) vs. prescribed burns (`RX`, comparison)
+  - Outcomes measured: whether a satellite saw each fire (`seen`) and satellite lead time (`sat_lead_hours = discovery_utc - first_sat_utc`)
+- **Evolution of the working question:** `[TBD: explain shift from discovery-size-over-time to satellite detection & lead time, referencing final size vs. DiscoveryAcres]`
+- **Technology framing:** `[TBD: explain S-NPP baseline (all 10 years) vs. NOAA-20 (2018+) and MODIS Terra/Aqua additions]`
+
+## Sources and Custom Dataset
+
+- **Original sources & access:**
+  - NIFC WFIGS Incident Locations (`WF` and `RX` records)
+  - NIFC InterAgency Fire Perimeter History
+  - NASA FIRMS active-fire detections (VIIRS S-NPP archive; VIIRS NOAA-20 and MODIS Terra/Aqua yearly files)
+  - NASA POWER hourly weather (cloud cover, wind, humidity for 100+ acre fires)
+  - `[TBD: add access dates, permissions, and official provider citations]`
+- **Reproducible acquisition & build:**
+  - Package workflow via `firelink.acquire` and `uv run firelink-build`
+  - Link to [data dictionary](https://github.com/jamesebrandt/stat-386-final-project/blob/main/data/README.md) and raw/processed table layout
+- **Curation, cleaning, and join design:**
+  - Cleaning rules, Utah border polygon clipping, and handling missing `final_acres` / `discovery_acres`
+  - Satellite-first clustering (`build_satellite_fires`) vs. initial point join (`point_match`)
+  - Perimeter (+1 km) and size-scaled radius matching, tie-breaking by closest discovery time
+  - Labeling unmatched satellite fires (`recurring_hotspots`, single pixel, unmatched)
+- **Data quality & ethical considerations:**
+  - Duplicates, software-default `DiscoveryAcres`, daylight-saving / UTC alignment, coarse weather grid
+  - Privacy, public-data permissions, and reporting/measurement bias
+
+## Exploratory Analysis and Findings
+
+<!-- Outline: Tie every summary and figure to the motivating question with denominators, group sizes, and uncertainty. -->
+
+- **Overall match summary:** `[TBD: compare point join, satellite-first S-NPP, and all-satellites match rates]`
+- **Detection rate by final fire size:** `[TBD: rate table / Wilson intervals across size classes]`
+- **Satellite lead time and overpass timing:** `[TBD: distribution of sat_lead_hours, day vs. night, early-morning vs. afternoon discovery]`
+- **What newer satellites add (2018–2024):** `[TBD: S-NPP vs. +NOAA-20 vs. +MODIS for 10+ acre fires]`
+- **Wildfires vs. prescribed burns:** `[TBD: comparison with RX records]`
+- **Unmatched detections, recurring hot spots, and cloud check:** `[TBD: Uinta Basin / Wasatch Front hot spots, 100+ acre unmatched fires weather summary]`
+- **Case study — one fire splitting into many satellite fires:** `[TBD: Dollar Ridge / perimeter examples]`
+- **Interactive exploration:** `[TBD: guide readers to specific tabs in https://firelink.streamlit.app/]`
+
+## Answer, Limitations, and Next Steps
+
+- **Direct answer:** `[TBD: concise evidence-backed answer to the motivating question]`
+- **Key limitations:**
+  - `IncidentSize` reflects final burned area, not size at initial discovery
+  - Limited perimeter availability; radius matching over active duration can group nearby incidents
+  - Polar-orbiting overpass cadence (~2x/day per satellite) misses short-lived small fires
+  - Unverified recurring hot-spot sites; coarse NASA POWER grid
+- **Association vs. causation & generalizability:** `[TBD: boundaries on generalizing beyond Utah 2015–2024]`
+- **Reasonable next steps:** `[TBD: spot-checks, finer weather/geostationary GOES comparison, etc.]`
+
+## Contributions and AI Assistance
+
+- **Group member contributions:**
+  - `[TBD: Member 1 — substantive contributions and commit/PR references]`
+  - `[TBD: Member 2 — substantive contributions and commit/PR references]`
+  - `[TBD: Member 3 — substantive contributions and commit/PR references]`
+- **AI assistance disclosure:**
+  - `[TBD: tools/models used, tasks assisted, recommendations adopted/rejected, and human verification steps from records/]`
+
+## References and Reproducibility
+
+- **Data and literature citations:** `[TBD]`
+- **Project links:**
+  - GitHub repository: <https://github.com/jamesebrandt/stat-386-final-project>
+  - Final commit / release tag: `[TBD]`
+  - Hosted Streamlit app: <https://firelink.streamlit.app/>
+  - Package documentation: [Package Reference](reference.qmd)
+  - Executed walkthrough: [Tutorial](tutorial.qmd)
