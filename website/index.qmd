@@ -1,0 +1,38 @@
+---
+title: "Firelink: Utah Wildfires & Satellite Detection (2015–2024)"
+subtitle: "Linking NASA FIRMS active-fire detections to official NIFC WFIGS wildfire records"
+---
+
+## Overview
+
+<!-- Outline: 1–2 paragraphs introducing the motivating question, Utah 2015–2024 scope, and why comparing satellite detections against official discovery records matters. -->
+
+- **Motivating question:** Which wildfires do polar-orbiting satellites see, and how early do they detect them relative to official incident discovery? `[TBD: finalize group wording]`
+- **Scope:** Utah wildfire (`WF`) and prescribed-burn (`RX`) incident records from NIFC WFIGS joined to NASA FIRMS active-fire detections (2015–2024), using the satellite-first S-NPP join as the primary analysis.
+
+## Quick Navigation
+
+<!-- Outline: Keep prominent links to all required deliverables from the project instructions. -->
+
+- [Technical Report](report.qmd) — Motivating question, custom dataset, exploratory analysis, findings, limitations, and team/AI disclosures.
+- [Tutorial](tutorial.qmd) — Step-by-step executed walkthrough of installing `firelink` and running a core workflow.
+- [Package Reference](reference.qmd) — User-facing documentation for the `firelink` Python package and `firelink-build` CLI.
+- [Interactive Streamlit App](https://firelink.streamlit.app/) — Explore matched fires, detection rates, lead times, and individual incidents interactively.
+- [Dataset & Data Dictionary](https://github.com/jamesebrandt/stat-386-final-project/blob/main/data/README.md) — Raw sources, processed tables, and one-command rebuild instructions.
+- [GitHub Repository](https://github.com/jamesebrandt/stat-386-final-project) — Source code, notebooks, tests, and decision records.
+
+## Key Highlights
+
+<!-- Outline: 3–4 headline takeaways once final numbers and wording are verified. -->
+
+- **Fire size dominates detection:** `[TBD: summarize detection rates by final fire size]`
+- **Lead time vs. human reporting:** `[TBD: summarize median satellite lead time and time-of-day patterns]`
+- **Multi-satellite & unmatched detections:** `[TBD: summarize NOAA-20/MODIS additions and recurring hot spots]`
+
+## Project Architecture
+
+<!-- Outline: Briefly explain how the pieces connect (acquire/clean/match package -> processed parquet tables -> Streamlit app & Quarto report). -->
+
+- `firelink` Python package (`src/firelink/`)
+- Processed dataset (`data/processed/`) rebuilt via `uv run firelink-build`
+- Hosted explorer (`app/streamlit_app.py`)

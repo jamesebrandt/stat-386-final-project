@@ -2,7 +2,7 @@
 
 **TL;DR:** Utah wildfires 2015–2024: we build "satellite fires" from NASA FIRMS heat pixels, match them to the official WFIGS records, and ask which fires satellites see and how early. Package, data, EDA and a draft app ([firelink.streamlit.app](https://firelink.streamlit.app/)) exist; the website and report are left (due Dec 16).
 
-Last updated: 2026-12-08. Rules for changes and merging: `AGENTS.md`.
+Last updated: 2026-12-11. Rules for changes and merging: `AGENTS.md`.
 Group: James Brandt, AJ Lapicola, Jeremy Ng. Proposal: [Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0) (group members only).
 Nothing here is a group decision unless it says so.
 
@@ -79,7 +79,7 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
       `app/streamlit_app.py`; redeploys on each merge to `main`).
 - [ ] Make the app public (on the app: **Share** → **Make this app public**). Apps from a private repo start
       private, so graders can't open it yet. Community Cloud allows only one private app per workspace.
-- [ ] GitHub Pages site (Quarto): technical report, package docs, executed tutorial, links to data, repo and app.
+- [ ] GitHub Pages site (Quarto): outlines created in `website/` and pushed to `gh-pages` (`https://jamesebrandt.github.io/stat-386-final-project/`); still need to fill in technical report, package docs, executed tutorial, and have James enable Pages / repo visibility in GitHub Settings.
 - [ ] Rewrite `README.md` (install, reproduce, links). Not yet: waiting on the site.
 - [ ] Spot-check matches: perimeter-less fires with many pieces, recurring hot spots, a sample of unmatched big fires.
 - [ ] Fresh-environment check: `uv sync`, `uv run firelink-build`, `uv run pytest`.
@@ -99,7 +99,7 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 | `notebooks/02_satellite_fire_eda.ipynb` | EDA of the satellite-first join; figures in `notebooks/figures/` |
 | `app/streamlit_app.py` | Draft app, live at <https://firelink.streamlit.app/>. Locally: `uv sync --extra app`, then `uv run streamlit run app/streamlit_app.py` |
 | `app/requirements.txt` | Dependencies Streamlit Community Cloud installs for the hosted app |
-| `website/` | GitHub Pages site (not started) |
+| `website/` | Quarto GitHub Pages site outlines (`_quarto.yml`, `index`, `report`, `tutorial`, `reference`); rendered site pushed to `gh-pages` |
 | `docs/` | Assignment (PDF + text), proposal PDF, satellite-detection explainer |
 | `records/` | Decisions, sessions, dead ends (for the technical report) |
 | `scratch/<date>/` | Exploration (empty now; old folders deleted 2026-12-08, still in git history) |

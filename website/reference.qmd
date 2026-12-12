@@ -1,0 +1,115 @@
+---
+title: "Package Reference"
+subtitle: "Public API and CLI documentation for firelink"
+toc: true
+---
+
+<!-- Outline: Organized by task using the public exports in src/firelink/__init__.py.
+     For each function, document purpose, arguments, return values, assumptions, and a short example. -->
+
+## Package Overview
+
+- **Import convention:** `import firelink as fl`
+- **Sign convention:** `sat_lead_hours` = official discovery time minus first satellite detection time (positive means the satellite saw the fire first).
+- **CLI entry point:** `firelink-build` (`firelink.build:main`) — downloads missing data and builds `data/processed/`.
+  - Flags: `--weather`, `--no-download` `[TBD: verify exact CLI flags and defaults]`
+
+## Data Acquisition (`firelink.acquire`)
+
+Functions for fetching source data from NIFC WFIGS, NASA FIRMS, and NASA POWER.
+
+### `fetch_wfigs_incidents(...)`
+- **Purpose:** `[TBD]`
+- **Arguments & Returns:** `[TBD]`
+- **Assumptions / Notes:** `[TBD]`
+
+### `fetch_perimeters(...)`
+- **Purpose:** `[TBD]`
+- **Arguments & Returns:** `[TBD]`
+
+### `fetch_firms_country_year(...)`
+- **Purpose:** `[TBD]`
+- **Arguments & Returns:** `[TBD]`
+
+### `fetch_power_hourly(...)`
+- **Purpose:** `[TBD]`
+- **Arguments & Returns:** `[TBD]`
+
+## Loading & Cleaning (`firelink.data`, `firelink.clean`)
+
+Functions for reading raw or processed tables and standardizing timestamps, coordinates, and size bins.
+
+### `load_processed(...)`
+- **Purpose:** Load the cleaned and joined parquet tables from `data/processed/`.
+- **Arguments & Returns:** `[TBD]`
+
+### `load_wfigs_json(...)` / `load_firms(...)`
+- **Purpose:** `[TBD]`
+- **Arguments & Returns:** `[TBD]`
+
+### `clean_incidents(...)` / `clean_detections(...)` / `combine_detections(...)`
+- **Purpose:** `[TBD]`
+- **Arguments & Returns:** `[TBD]`
+
+### `size_class(...)` and `SIZE_LABELS`
+- **Purpose:** `[TBD]`
+- **Arguments & Returns:** `[TBD]`
+
+## Building Satellite Fires (`firelink.events`)
+
+Functions for clustering active-fire detections into multi-pixel satellite fire events.
+
+### `build_satellite_fires(...)`
+- **Purpose:** `[TBD]`
+- **Arguments & Returns:** `[TBD]`
+- **Assumptions:** `[TBD: default space/time thresholds, vegetation-fire filtering]`
+
+### `link_detections(...)` / `summarize_satellite_fires(...)`
+- **Purpose:** `[TBD]`
+- **Arguments & Returns:** `[TBD]`
+
+## Matching Incidents & Detections (`firelink.match`)
+
+Functions for linking satellite fires (or raw pixels) to WFIGS incident records.
+
+### `match_fires_to_incidents(...)`
+- **Purpose:** `[TBD]`
+- **Arguments & Returns:** `[TBD]`
+- **Assumptions:** `[TBD: perimeter buffer, radius scaling, time window, tie-breaking]`
+
+### `perimeters_by_incident(...)`
+- **Purpose:** `[TBD]`
+- **Arguments & Returns:** `[TBD]`
+
+### `point_match(...)`
+- **Purpose:** `[TBD: legacy point-based join kept for comparison]`
+- **Arguments & Returns:** `[TBD]`
+
+## Analysis & Summaries (`firelink.analyze`)
+
+Functions for detection rates, confidence intervals, lead times, recurring hot spots, and overpass checks.
+
+### `rate_table(...)` / `wilson_interval(...)`
+- **Purpose:** `[TBD]`
+- **Arguments & Returns:** `[TBD]`
+
+### `lead_time_table(...)`
+- **Purpose:** `[TBD]`
+- **Arguments & Returns:** `[TBD]`
+
+### `recurring_hotspots(...)` / `label_satellite_fires(...)`
+- **Purpose:** `[TBD]`
+- **Arguments & Returns:** `[TBD]`
+
+### `overpass_local_hours(...)` / `count_overpasses(...)`
+- **Purpose:** `[TBD]`
+- **Arguments & Returns:** `[TBD]`
+
+## Geometry & Visualization (`firelink.geo`, `firelink.plots`)
+
+### `haversine_km(...)` / `in_polygon(...)` / `UTAH_POLYGON`
+- **Purpose:** `[TBD]`
+- **Arguments & Returns:** `[TBD]`
+
+### Plotting Helpers (`firelink.plots`)
+- **Purpose:** `[TBD: document plotting helpers used by notebooks/report if exposed]`

@@ -1,0 +1,36 @@
+project:
+  type: website
+
+website:
+  title: "Firelink: Utah Wildfires & Satellites"
+  site-url: "https://jamesebrandt.github.io/stat-386-final-project/"
+  repo-url: "https://github.com/jamesebrandt/stat-386-final-project"
+  repo-actions: [source, issue]
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: report.qmd
+        text: Technical Report
+      - href: tutorial.qmd
+        text: Tutorial
+      - href: reference.qmd
+        text: Package Reference
+    right:
+      - text: Streamlit App
+        href: https://firelink.streamlit.app/
+      - icon: github
+        href: https://github.com/jamesebrandt/stat-386-final-project
+        aria-label: GitHub Repository
+  page-footer:
+    left: "STAT 386 Fall 2026 Final Project"
+    right: "Built with Quarto"
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    code-copy: true
+
+execute:
+  freeze: auto
