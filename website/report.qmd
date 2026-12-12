@@ -10,33 +10,38 @@ number-sections: true
 
 ## Question, Motivation, and Scope
 
-- **Why wildfire discovery matters:** `[TBD: context on early wildfire detection and reporting]`
-- **Agreed scope:**
-  - Region and years: Utah, 2015–2024
-  - Population & comparison: NIFC WFIGS wildfire (`WF`) records (primary) vs. prescribed burns (`RX`, comparison)
-  - Outcomes measured: whether a satellite saw each fire (`seen`) and satellite lead time (`sat_lead_hours = discovery_utc - first_sat_utc`)
-- **Evolution of the working question:** `[TBD: explain shift from discovery-size-over-time to satellite detection & lead time, referencing final size vs. DiscoveryAcres]`
-- **Technology framing:** `[TBD: explain S-NPP baseline (all 10 years) vs. NOAA-20 (2018+) and MODIS Terra/Aqua additions]`
+It's probably no question that prompt wildfire detection is crucial in minimizing the damage that a wildfire can have. Traditionally, wildfires are documented through reporting and collecting information collected by fire-management agencies. However, satellite sensing and imagery can and are now providing an additional method of observing thermal activity across geographical areas, offering an independent source of information that can complement these records maintained by fire-management organizations.
 
-## Sources and Custom Dataset
+However, satellite observations and official wildfire records don't capture wildfire events in the same way. A satellite primarily observes thermal actovity associated with a fire before, during and or after that fire is officially reported. Some fires may be too small to produce a detectable thermal signal, while others go unnoticed simply becuse of environmental conditions (e.g. smoke, clouds), and satelite timing and coverage. Given these limitations, satellite data should not be automatically assumed to be an ultimate data source of wildfire activity
 
-- **Original sources & access:**
-  - NIFC WFIGS Incident Locations (`WF` and `RX` records)
-  - NIFC InterAgency Fire Perimeter History
-  - NASA FIRMS active-fire detections (VIIRS S-NPP archive; VIIRS NOAA-20 and MODIS Terra/Aqua yearly files)
-  - NASA POWER hourly weather (cloud cover, wind, humidity for 100+ acre fires)
-  - `[TBD: add access dates, permissions, and official provider citations]`
-- **Reproducible acquisition & build:**
-  - Package workflow via `firelink.acquire` and `uv run firelink-build`
-  - Link to [data dictionary](https://github.com/jamesebrandt/stat-386-final-project/blob/main/data/README.md) and raw/processed table layout
-- **Curation, cleaning, and join design:**
-  - Cleaning rules, Utah border polygon clipping, and handling missing `final_acres` / `discovery_acres`
-  - Satellite-first clustering (`build_satellite_fires`) vs. initial point join (`point_match`)
-  - Perimeter (+1 km) and size-scaled radius matching, tie-breaking by closest discovery time
-  - Labeling unmatched satellite fires (`recurring_hotspots`, single pixel, unmatched)
-- **Data quality & ethical considerations:**
-  - Duplicates, software-default `DiscoveryAcres`, daylight-saving / UTC alignment, coarse weather grid
-  - Privacy, public-data permissions, and reporting/measurement bias
+Understanding the relationship between satellite observations and offcial documented fires can help clarify both the usefulness and limitations of satellite-based wildfire monitoring. This project investigates how wildfire records and satellite-based detection data correspond to eachother and what factors are associated with sucessful satellite detection. More speciically, we wanted to explore what kinds of wildfires satellites can detect, how early satellites detect them compared to official incident reports, and what limits or improves satellite detection of wildfires?
+
+## Data Sources and Scope
+For our project, we examined wildfire incidents in Utah from 2015 through 2024 using two sources of information. The first is data from The National Interagency Fire Center (NIFC). We obtained wild fire records from their Wildland Fire Interagency Geospatial Services (WFIGS) containing information such as incident location, discovery timestamps, and reported incident sizes. We also retrieved wildfire perimeter data from NIFC's InterAgency Fire Perimeter History Service. Our second source is NASA's Fire Information for Resource Management System (FIRMS), which provided us with satellite-derived observations of thermal anomalies. These satellite observations are collected by various tools aboard satellites, such as the Visible Infrared Imaging Radiometer Suite (VIIRS) and the Moderate Resolution Imaging Spectroradiometer (MODIS). It is important to note, that unlike WFIGS incident records, FIRMS observations detect regions of thermal activity rather than an entire wildfire event. Not every themral anomaly represents a wildfire and an actual wildfire event can be associated with several thermal anomolies across space and time.
+
+By comparing these two datasets, we investiagte the extent to which satellite obersavations correspond/match with documented wildfire incidents, how satellite detection of fires varies across different sizes, and how satellite observation times compare with agency-reported discovery times. [**INSERT OTHER THINGS HERE**]
+
+## Data Acquisition, Cleaning, and Preparation
+
+We obtained WFIGS incident records through an API request for Utah (US-UT) with discovery dates from January 1, 2015 through December 31, 2024. The request included wildfire (WF) and prescribed-fire (RX) records, which are intentional fires. Our anlysis focused primarily on wildfire incidents.
+
+For our satellite data, we manually requested archived S-NPP satellite-detection data through the NASA FIRMS website for the same years as stated above. These anomaly detections come from the VIIRS instrument aboard the S-NPP satellite.
+
+We also made a seperate API call to obtain mapped fire perimeters as a separate dataset from NIFC’s InterAgency Fire Perimeter History service. The perimeter features were requested for the Utah area and the specified study years. Each perimeter record was joined to a WFIGS incident by matching its IRWIN ID (essentially a wild fire ID) to the incident’s IRWIN ID. If multiple perimeter features shared an ID, their mapped shapes were combined.
+
+We prepared the incident and satellite data for comparison by converting dates and times to UTC and giving fields/features consistent names. Incident records without coordinates or discovery times were excluded, and duplicate incident IDs were reduced to one record. Duplicate satellite detections with the same location, acquisition time, and satellite were removed. 
+
+Before joining our wildifre incident records to the satellite data, we clustered S-NPP detections into satellite-fire events when they were within 1.5 km and 72 hours of one another. We then looked for possible WFIGS matches for each event.
+
+An event cluster was considered a possible match if at least one detection in the cluster fell within both a location and time window that we set using our best wild-fire intuition. When a mapped perimeter from WFIGS was available, a detection could meet the location criteria if it was inside the perimeter or within 1 km outside it, or if it was within 2 km of the incident’s reported point. When no perimeter was available, we searched around the reported WFIGS point using a radius based on the reported fire size. The radius was the larger of 2 km or twice the radius of a circle with the same area as the fire, capped at 25 km.
+
+Our time window spans from three days before the incident’s discovery and goes to one day after its active end as indicated from the WFIGS data. We used FireOutDateTime when it was available; otherwise, we used ContainmentDateTime. If the date we selected was earlier than discovery, or both fields were missing, we set the active end to one day after discovery.
+
+We also matched satellite-fire clusters to WFIGS incidents so that each cluster was assigned to at most one incident, while an incident could receive multiple clusters. If a cluster was a possible match for several incidents, we assigned it to the one whose discovery time was closest to the cluster’s first detection. This allowed for one fire record to appear as several satellite anomaly clusters without counting the same cluster for multiple incidents.
+
+## Ethical Considerations
+
+A satellite-fire cluster matched to a WFIGS incident is a possible association based on our location and time rules (derived from ours and AI's best intuition on wildfire behavior), not confirmation that they represent the same actual fire. Satellite detections can also be inaccurate, and incident reports may be incomplete or change over time. Given this information, we are framing our results as an analysis of how the two datasets correspond, and not as definitive counts of fires detected by satellite or proof that satellite detection occurred before agency discovery.
 
 ## Exploratory Analysis and Findings
 
