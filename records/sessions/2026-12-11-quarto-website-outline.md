@@ -26,3 +26,4 @@
 
 - Manual publishing chosen (`quarto publish gh-pages` / manual render) rather than adding a GitHub Actions workflow.
 - Left `PROJECT_TLDR.md` unchanged per user request (note: `AGENTS.md` requires updating `PROJECT_TLDR.md` before merging to `main`).
+- Dead end / Windows workaround: `quarto render` / `quarto publish gh-pages` failed at the cleanup step with `os error 32` removing temporary `website/site_libs`, leaving `gh-pages` stuck at `Initializing gh-pages branch`. Removed `website/site_libs/` from git tracking, added `/site_libs/` to `website/.gitignore`, rendered with `quarto render website`, deleted the leftover `website/site_libs`, and published cleanly with `quarto publish gh-pages website --no-render --no-prompt --no-browser` (`a12583d` on `gh-pages`).
