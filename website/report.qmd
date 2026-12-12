@@ -41,7 +41,7 @@ We also matched satellite-fire clusters to WFIGS incidents so that each cluster 
 
 ## Ethical Considerations
 
-A satellite-fire cluster matched to a WFIGS incident is a possible association based on our location and time rules (derived from ours and AI's best intuition on wildfire behavior), not confirmation that they represent the same actual fire. Satellite detections can also be inaccurate, and incident reports may be incomplete or change over time. Given this information, we are framing our results as an analysis of how the two datasets correspond, and not as definitive counts of fires detected by satellite or proof that satellite detection occurred before agency discovery.
+A satellite-fire cluster matched to a WFIGS incident is a possible association based on our location and time rules (derived from ours and AI's best intuition on wildfire behavior), not confirmation that they represent the same actual fire. Satellite detections can also be inaccurate, and incident reports may be incomplete or change over time. Given this information, we are framing our results as an analysis of how the two datasets correspond, and not as definitive counts of fires detected by satellite or proof that satellite detection occurred before agency discovery. Also, the terms of use for both datasets was checked, and we determeined that it was fair use to publish these datasets.
 
 ## Exploratory Analysis and Findings
 
