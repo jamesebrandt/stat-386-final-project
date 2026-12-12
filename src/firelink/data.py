@@ -7,8 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-TABLES = ("incidents", "detections", "sat_fires_snpp", "sat_fires_multi", "incident_matches",
-          "links_snpp", "links_snpp_with_rx", "links_multi", "hotspot_cells", "weather_fires_100ac")
+TABLES = ("incidents", "detections", "sat_fires_snpp", "incident_matches", "links_snpp", "hotspot_cells")
 
 
 def find_processed_dir(start: str | Path | None = None) -> Path:
@@ -24,7 +23,7 @@ def find_processed_dir(start: str | Path | None = None) -> Path:
 def load_processed(processed_dir: str | Path | None = None) -> dict[str, object]:
     """Load every processed table into a dict of DataFrames (plus ``"perimeters"`` as GeoJSON).
 
-    Tables that have not been built (for example the optional weather table) are skipped.
+    Tables that have not been built are skipped.
     """
     d = Path(processed_dir) if processed_dir else find_processed_dir()
     out: dict[str, object] = {}

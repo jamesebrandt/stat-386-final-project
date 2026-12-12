@@ -2,9 +2,9 @@
 
 Two tables come out of this module:
 
-- **incidents**: one row per WFIGS record (wildfire or prescribed fire), with UTC times,
+- **incidents**: one row per WFIGS wildfire record, with UTC times,
   final size, cause, landowner, and a size class.
-- **detections**: one row per satellite fire pixel from any FIRMS sensor, with a UTC
+- **detections**: one row per S-NPP VIIRS fire pixel, with a UTC
   timestamp, sensor name, confidence class, fire radiative power (FRP, megawatts) and
   the FIRMS ``type`` flag (0 = presumed vegetation fire, 2 = other static land source, 3 = offshore).
 """
@@ -24,14 +24,11 @@ SIZE_LABELS = ["≤0.25 ac", "0.25–1 ac", "1–10 ac", "10–100 ac", "100–1
 
 FIRMS_TYPE_LABELS = {0: "vegetation fire", 1: "volcano", 2: "static land source", 3: "offshore"}
 
-# FIRMS 'satellite' codes in the country CSVs (the archive JSON spells out 'SNPP').
-SATELLITE_NAMES = {
-    "N": "S-NPP", "SNPP": "S-NPP", "1": "NOAA-20", "N20": "NOAA-20", "J1": "NOAA-20",
-    "T": "Terra", "Terra": "Terra", "A": "Aqua", "Aqua": "Aqua",
-}
+# The committed FIRMS archive spells this satellite as "SNPP".
+SATELLITE_NAMES = {"N": "S-NPP", "SNPP": "S-NPP"}
 
-# Nominal pixel size at nadir, km (VIIRS I-band 375 m, MODIS 1 km).
-PIXEL_KM = {"VIIRS": 0.375, "MODIS": 1.0}
+# Nominal S-NPP VIIRS I-band pixel size at nadir, km.
+PIXEL_KM = {"VIIRS": 0.375}
 
 INCIDENT_COLUMNS = {
     "IrwinID": "incident_id",
@@ -106,25 +103,23 @@ def load_firms(path: str | Path) -> pd.DataFrame:
 
 
 def _confidence_class(conf: pd.Series) -> pd.Series:
-    """VIIRS uses l/n/h; MODIS uses 0-100 (FIRMS: <30 low, 30-79 nominal, >=80 high)."""
-    as_num = pd.to_numeric(conf, errors="coerce")
-    num_class = pd.cut(as_num, [-1, 29, 79, 100], labels=["low", "nominal", "high"]).astype(object)
-    letter = conf.astype(str).str.lower().map({"l": "low", "n": "nominal", "h": "high"})
-    return letter.fillna(pd.Series(num_class, index=conf.index))
+    """Classify the S-NPP VIIRS low/nominal/high confidence code."""
+    return conf.astype(str).str.lower().map({"l": "low", "n": "nominal", "h": "high"})
 
 
 def clean_detections(raw: pd.DataFrame) -> pd.DataFrame:
     """Tidy one FIRMS file into the detections table.
 
-    Adds ``acq_utc`` (timestamp), ``satellite`` (S-NPP, NOAA-20, Terra, Aqua), ``instrument``
-    (VIIRS or MODIS), ``confidence_class``, ``brightness_k`` (mid-infrared brightness
+    Adds ``acq_utc`` (timestamp), ``satellite`` (S-NPP), ``instrument`` (VIIRS), ``confidence_class``, ``brightness_k`` (mid-infrared brightness
     temperature, kelvin), ``pixel_km``, local acquisition hour, and ``firms_type`` label.
     """
     df = raw.copy()
     hhmm = df["acq_time"].astype(str).str.zfill(4)
     df["acq_utc"] = pd.to_datetime(df["acq_date"].astype(str) + " " + hhmm, format="%Y-%m-%d %H%M", utc=True)
     df["satellite"] = df["satellite"].astype(str).map(SATELLITE_NAMES).fillna(df["satellite"].astype(str))
-    df["instrument"] = np.where(df["satellite"].isin(["Terra", "Aqua"]), "MODIS", "VIIRS")
+    if not df["satellite"].eq("S-NPP").all():
+        raise ValueError("Expected only VIIRS S-NPP detections.")
+    df["instrument"] = "VIIRS"
     df["confidence_class"] = _confidence_class(df["confidence"])
     bright_col = "bright_ti4" if "bright_ti4" in df else "brightness"
     df["brightness_k"] = pd.to_numeric(df[bright_col], errors="coerce")
@@ -139,12 +134,3 @@ def clean_detections(raw: pd.DataFrame) -> pd.DataFrame:
             "brightness_k", "scan", "track", "daynight", "type", "firms_type", "pixel_km",
             "acq_local_hour", "month", "year"]
     return df[cols].rename(columns={"latitude": "lat", "longitude": "lon"}).reset_index(drop=True)
-
-
-def combine_detections(frames: list[pd.DataFrame]) -> pd.DataFrame:
-    """Stack cleaned detection tables, drop exact duplicates, sort by time, and add ``detection_id``."""
-    df = pd.concat(frames, ignore_index=True)
-    df = df.drop_duplicates(subset=["lat", "lon", "acq_utc", "satellite"]).sort_values("acq_utc")
-    df = df.reset_index(drop=True)
-    df.insert(0, "detection_id", np.arange(len(df)))
-    return df

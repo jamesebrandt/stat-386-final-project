@@ -1,4 +1,4 @@
-"""Download the public source data: WFIGS incidents, NASA FIRMS detections, fire perimeters, weather.
+"""Download the public source data: WFIGS incidents, NASA FIRMS detections, and fire perimeters.
 
 None of these sources needs an API key. Every function takes its region and dates as
 arguments, so the same code works for other states or years.
@@ -6,9 +6,8 @@ arguments, so the same code works for other states or years.
 Sources
 -------
 - WFIGS Incident Locations (NIFC): one point per reported fire, with discovery time and final size.
-- NASA FIRMS yearly country files: satellite active-fire detections (VIIRS S-NPP, VIIRS NOAA-20, MODIS).
+- NASA FIRMS yearly country files: VIIRS S-NPP active-fire detections.
 - InterAgency Fire Perimeter History (NIFC): mapped burn perimeters for larger fires, linked by IRWIN ID.
-- NASA POWER hourly point data: modeled cloud cover, wind and humidity (MERRA-2 based, ~50 km grid).
 """
 
 from __future__ import annotations
@@ -20,7 +19,6 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import requests
 
@@ -35,13 +33,10 @@ PERIMETER_HISTORY_URL = (
     "InterAgencyFirePerimeterHistory_All_Years_View/FeatureServer/0/query"
 )
 FIRMS_COUNTRY_URL = "https://firms.modaps.eosdis.nasa.gov/data/country"
-POWER_HOURLY_URL = "https://power.larc.nasa.gov/api/temporal/hourly/point"
 
 # FIRMS file names use these sensor codes.
 FIRMS_SENSORS = {
     "viirs-snpp": "VIIRS S-NPP",
-    "viirs-jpss1": "VIIRS NOAA-20",
-    "modis": "MODIS (Terra + Aqua)",
 }
 
 # WFIGS date fields arrive as epoch milliseconds.
@@ -94,7 +89,7 @@ def fetch_wfigs_incidents(
     ----------
     state : point-of-origin state code as WFIGS stores it, e.g. ``"US-UT"``.
     start, end_exclusive : discovery-date bounds (UTC, ``YYYY-MM-DD``); ``end_exclusive`` is not included.
-    categories : ``IncidentTypeCategory`` codes. ``"WF"`` = wildfire, ``"RX"`` = prescribed fire.
+    categories : ``IncidentTypeCategory`` codes. ``"WF"`` = wildfire.
     out_path : if given, also save ``{"metadata": ..., "records": [...]}`` JSON there
         (the same layout as the group's original Utah pull).
 
@@ -161,7 +156,7 @@ def fetch_firms_country_year(
 
     Parameters
     ----------
-    sensor : ``"viirs-snpp"``, ``"viirs-jpss1"`` (NOAA-20, 2018 on) or ``"modis"``.
+    sensor : ``"viirs-snpp"`` (S-NPP only; this project uses AJ's committed archive).
     year : calendar year.
     polygon : shapely polygon (lon/lat) to keep; defaults to Utah.
     buffer_deg : grow the polygon slightly so border pixels are kept (0.01 degree is ~1 km).
@@ -169,6 +164,8 @@ def fetch_firms_country_year(
     Returns the clipped CSV path, or ``None`` if FIRMS has no file for that sensor and year.
     """
     out_dir = Path(out_dir)
+    if sensor not in FIRMS_SENSORS:
+        raise ValueError(f"Unsupported FIRMS sensor {sensor!r}; use 'viirs-snpp'.")
     dest = out_dir / f"{sensor}_{year}_clipped.csv"
     if dest.exists() and not overwrite:
         return dest
@@ -241,34 +238,4 @@ def fetch_perimeters(
     return collection
 
 
-def fetch_power_hourly(
-    lat: float,
-    lon: float,
-    start: str,
-    end: str,
-    parameters: tuple[str, ...] = ("CLOUD_AMT", "WS10M", "RH2M"),
-) -> pd.DataFrame:
-    """Hourly NASA POWER weather for one point, in UTC.
-
-    ``start`` and ``end`` are ``YYYYMMDD`` (inclusive). Default parameters: cloud amount (%),
-    10 m wind speed (m/s) and 2 m relative humidity (%). POWER values come from a ~50 km
-    reanalysis grid, so they describe the area around a fire, not the fire itself.
-
-    Returns a DataFrame indexed by UTC hour with one column per parameter.
-    """
-    payload = _get_json(
-        POWER_HOURLY_URL,
-        {"parameters": ",".join(parameters), "community": "RE", "latitude": round(lat, 4),
-         "longitude": round(lon, 4), "start": start, "end": end, "format": "JSON",
-         "time-standard": "UTC"},
-    )
-    data = payload["properties"]["parameter"]
-    df = pd.DataFrame(data)
-    df.index = pd.to_datetime(df.index, format="%Y%m%d%H", utc=True)
-    return df.replace(-999.0, np.nan)
-
-
-__all__ = [
-    "FIRMS_SENSORS", "fetch_wfigs_incidents", "fetch_firms_country_year", "fetch_perimeters",
-    "fetch_power_hourly",
-]
+__all__ = ["FIRMS_SENSORS", "fetch_wfigs_incidents", "fetch_firms_country_year", "fetch_perimeters"]
