@@ -53,7 +53,7 @@ def summarize_satellite_fires(detections: pd.DataFrame, id_col: str = "sat_fire_
     """One row per satellite fire: timing, size in pixels, heat, location and sensors.
 
     Columns include ``start_utc``/``end_utc``, ``n_detections``, ``n_overpasses`` (distinct
-    satellite passes), ``satellites`` (e.g. ``"NOAA-20+S-NPP"``), ``first_satellite``,
+    satellite passes), ``satellites`` (``"S-NPP"``), ``first_satellite``,
     ``frp_sum``/``frp_max``/``frp_first`` (megawatts; ``frp_first`` is the first pass only),
     centroid ``lat``/``lon``, ``lat_first``/``lon_first`` (first-pass centroid),
     ``extent_km`` (largest distance from the centroid), and the local start hour and month.
