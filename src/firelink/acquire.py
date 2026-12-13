@@ -38,10 +38,6 @@ WFIGS_DATE_FIELDS = {
 }
 
 
-def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
-
-
 def _get_json(url: str, params: dict, retries: int = 4, timeout: int = 120) -> dict:
     """GET a JSON endpoint with simple exponential-backoff retries."""
     for attempt in range(retries):
@@ -121,7 +117,6 @@ def fetch_wfigs_incidents(
                 "source": "NIFC WFIGS Incident Locations FeatureServer",
                 "endpoint": WFIGS_LOCATIONS_URL,
                 "where_clause": where,
-                "retrieved_utc": _utc_now(),
                 "record_count": len(records),
             },
             "records": records,
@@ -167,7 +162,7 @@ def fetch_perimeters(
         )
         features.extend(page.get("features", []))
     collection = {"type": "FeatureCollection", "features": features,
-                  "metadata": {"source": PERIMETER_HISTORY_URL, "retrieved_utc": _utc_now()}}
+                  "metadata": {"source": PERIMETER_HISTORY_URL}}
     if out_path is not None:
         Path(out_path).parent.mkdir(parents=True, exist_ok=True)
         Path(out_path).write_text(json.dumps(collection), encoding="utf-8")

@@ -29,7 +29,6 @@ Loads saved build outputs into a dictionary. Pass the folder supplied to `build(
 
 ## Load and clean source tables
 
-- `load_wfigs_json(path)` reads a WFIGS JSON bundle into a DataFrame.
 - `load_firms(path=None)` reads the bundled FIRMS archive JSON by default; pass a path to read another archive JSON.
 - `clean_incidents(raw)` standardizes WFIGS incident records, parses times, and derives final-size categories.
 - `clean_detections(raw)` standardizes FIRMS detections and derives UTC/local time and sensor fields.

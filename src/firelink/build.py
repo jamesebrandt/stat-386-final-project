@@ -13,7 +13,6 @@ import numpy as np
 import pandas as pd
 
 from . import acquire, analyze, clean, events, match
-from .geo import in_polygon
 
 def build(start_year: int = 2015, end_year: int = 2024,
           output_dir: str | Path | None = None) -> dict[str, object]:
@@ -28,9 +27,15 @@ def build(start_year: int = 2015, end_year: int = 2024,
     incidents = incidents[incidents["year"].between(start_year, end_year)].reset_index(drop=True)
     wf = incidents[incidents["type_category"] == "WF"].reset_index(drop=True)
 
+    keep_ids = set(match._norm_id(incidents["incident_id"]))
+    perim_geojson["features"] = [
+        feature for feature in perim_geojson["features"]
+        if str((feature.get("properties") or {}).get("IRWINID", "")).strip("{}").upper() in keep_ids
+    ]
+
     print("[firelink] cleaning detections", flush=True)
     det = clean.clean_detections(clean.load_firms())
-    det = det[in_polygon(det["lon"], det["lat"])].reset_index(drop=True)
+    det = det.reset_index(drop=True)
     det["detection_id"] = np.arange(len(det))
     det = det[det["year"].between(start_year, end_year)].reset_index(drop=True)
 
@@ -83,7 +88,8 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
     tables = build(args.start_year, args.end_year, output_dir=args.output_dir)
     for name, table in tables.items():
-        print(f"  {name}: {len(table):,} rows")
+        count = len(table["features"]) if name == "perimeters" else len(table)
+        print(f"  {name}: {count:,} {'features' if name == 'perimeters' else 'rows'}")
     if args.output_dir:
         print(f"Saved tables to {args.output_dir}")
 

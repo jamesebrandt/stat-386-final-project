@@ -7,3 +7,5 @@
 - Simplification: Remove the unused yearly FIRMS CSV downloader/CSV loader path and the redundant one-scenario loop in the builder.
 - AI assistance: AJ asked how to make the package workflow more reproducible and easier to follow. The assistant reviewed package paths and docs, then updated the builder, bundled resource configuration, tutorial, and reference.
 - Limitation: WFIGS and perimeter data are requested live, so those sources may change between runs. No workflow tests were run in this session.
+- Follow-up: Removed retrieval-time metadata timestamps and the unused WFIGS JSON loader. The builder now trusts the FIRMS Utah archive boundary; a rebuild will retain seven edge detections previously clipped from the committed processed output.
+- Rebuilt `data/processed/` on 2026-12-13 using the bundled FIRMS JSON and live WFIGS/perimeter requests. Outputs: 11,419 incidents, 56,261 detections, 4,653 satellite fires, 587 matched incidents, and 367 relevant perimeter features. The CLI now reports GeoJSON feature counts correctly.

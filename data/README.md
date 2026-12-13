@@ -56,7 +56,7 @@ detection**, so positive means the satellite saw the fire first.
 | `lat`, `lon` | Reported point of origin |
 | `discovery_local_hour`, `month`, `year` | From `discovery_utc` in local time |
 
-### `detections.parquet` — one row per S-NPP satellite pixel inside Utah (56,256)
+### `detections.parquet` — one row per S-NPP satellite pixel in the selected Utah years (56,261 in the latest build; the bundled archive has 56,263 records)
 
 | Column | Meaning |
 |---|---|

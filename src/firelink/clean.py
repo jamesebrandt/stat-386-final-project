@@ -11,7 +11,6 @@ Two tables come out of this module:
 
 from __future__ import annotations
 
-import json
 from importlib.resources import files
 from pathlib import Path
 
@@ -54,13 +53,6 @@ INCIDENT_COLUMNS = {
 def size_class(acres) -> pd.Categorical:
     """Bin final fire size (acres) into the project's six size classes."""
     return pd.cut(pd.Series(acres, dtype=float), SIZE_BINS, labels=SIZE_LABELS, include_lowest=True)
-
-
-def load_wfigs_json(path: str | Path) -> pd.DataFrame:
-    """Read a WFIGS JSON bundle (``{"metadata": ..., "records": [...]}``) into a DataFrame."""
-    with Path(path).open(encoding="utf-8") as f:
-        payload = json.load(f)
-    return pd.DataFrame(payload["records"] if isinstance(payload, dict) else payload)
 
 
 def clean_incidents(raw: pd.DataFrame) -> pd.DataFrame:

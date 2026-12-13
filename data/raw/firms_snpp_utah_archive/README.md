@@ -8,7 +8,7 @@
 - Columns are FIRMS' own (latitude, longitude, acq_date, acq_time in UTC, confidence l/n/h, frp in MW,
   type 0/2/3, and others). `firelink.clean_detections` turns them into the `detections` table
   described in [`data/README.md`](../../README.md).
-- The build also clips pixels to the Utah border, so a few pixels near the edge are dropped.
+- The archive is already the Utah request; the package uses its full contents without a second boundary clip.
 
 ## FIRMS request summary
 

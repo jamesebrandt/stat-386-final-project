@@ -25,7 +25,6 @@ from .clean import (
     clean_detections,
     clean_incidents,
     load_firms,
-    load_wfigs_json,
     size_class,
 )
 from .data import load_processed
@@ -40,7 +39,7 @@ __all__ = [
     "SIZE_LABELS", "UTAH_POLYGON", "build_satellite_fires", "clean_detections", "clean_incidents",
     "build", "fetch_perimeters",
     "fetch_wfigs_incidents", "haversine_km", "in_polygon", "label_satellite_fires", "lead_time_table",
-    "link_detections", "load_firms", "load_processed", "load_wfigs_json", "match_fires_to_incidents",
+    "link_detections", "load_firms", "load_processed", "match_fires_to_incidents",
     "perimeters_by_incident", "rate_table", "recurring_hotspots",
     "size_class", "summarize_satellite_fires", "wilson_interval",
 ]

@@ -22,8 +22,8 @@ Nothing here is a group decision unless it says so.
 
 1. Clean WFIGS records (11,419 wildfires, 555 prescribed) and FIRMS pixels (112,154 inside Utah from S-NPP,
    NOAA-20, Terra, Aqua).
-2. Chain vegetation-fire pixels into **satellite fires**: pixels within 1.5 km and 72 h of each other join up
-   (2 km for the all-satellite version). S-NPP gives 4,651 satellite fires.
+2. Chain vegetation-fire pixels into **satellite fires**: pixels within 1.5 km and 72 h of each other join up.
+   The latest build gives 4,653 S-NPP satellite fires.
 3. Match each satellite fire to the record it most likely belongs to: inside the mapped perimeter (+1 km), or
    within a radius that grows with final size (2 km minimum, 25 km cap), from 3 days before discovery to 1 day
    after the fire's end (out time, else containment). If several records qualify, the one discovered closest in time wins. A big fire can
@@ -82,7 +82,7 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 - [ ] GitHub Pages site (Quarto): outlines created in `website/` and pushed to `gh-pages` (`https://jamesebrandt.github.io/stat-386-final-project/`); still need to fill in technical report, package docs, executed tutorial, and have James enable Pages / repo visibility in GitHub Settings.
 - [ ] Rewrite `README.md` (install, reproduce, links). Not yet: waiting on the site.
 - [ ] Spot-check matches: perimeter-less fires with many pieces, recurring hot spots, a sample of unmatched big fires.
-- [ ] Fresh-environment check: `uv sync`, `uv run firelink-build`, `uv run pytest`.
+- [ ] Fresh-environment check: `uv sync`, `uv run firelink-build --output-dir data/processed`, `uv run pytest`.
 - [ ] Verify package distribution includes bundled FIRMS JSON; tutorial build requests live WFIGS/perimeters and returns DataFrames; optional output folder reloads with `load_processed()`.
 - [ ] **Dec 16:** submit the website URL.
 
@@ -95,7 +95,7 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 | `data/README.md` | Data dictionary, sources, how to rebuild |
 | `data/raw/firms_snpp_utah_archive/` | FIRMS S-NPP archive for Utah (committed) |
 | `data/raw/downloads/` | Legacy local source downloads (gitignored); package builds now request WFIGS/perimeters in memory |
-| `data/processed/` | Clean tables the notebooks and app read (committed, 7.7 MB) |
+| `data/processed/` | Clean tables the notebooks and app read (committed; latest build has 11,419 incidents, 56,261 detections, 4,653 satellite fires, 587 matched incidents) |
 | `notebooks/01_point_join_eda.ipynb` | The group's first point join, sign bug fixed |
 | `notebooks/02_satellite_fire_eda.ipynb` | EDA of the satellite-first join; figures in `notebooks/figures/` |
 | `app/streamlit_app.py` | Draft app, live at <https://firelink.streamlit.app/>. Locally: `uv sync --extra app`, then `uv run streamlit run app/streamlit_app.py`; reads committed `data/processed/` tables |
