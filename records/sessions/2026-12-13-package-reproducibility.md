@@ -12,4 +12,6 @@
 - Reworked `tests/test_firelink.py` for the current package workflow: bundled/custom FIRMS JSON loading, no-save in-memory build, and optional output/load. All 19 tests passed; build source requests are mocked.
 - Tutorial follow-up: Removed the custom `save_processed()` helper after AJ preferred a brief note that users can save DataFrames with whichever tools/formats they like. (The initial helper was reverted.)
 - Built `dist/firelink-0.1.0-py3-none-any.whl` with Hatchling and imported directly from the wheel; `firelink.load_firms()` read 56,263 bundled FIRMS rows. Hatchling and pip were absent from the local environment, so pip was bootstrapped and Hatchling installed locally to perform the build. No project dependencies or lockfile were changed.
+- Rebuilt distributions with the course workflow, `uv build`, producing the wheel and source archive. Imported from the wheel and confirmed `load_firms()` reads 56,263 rows.
+- Replaced the stale root README with package/release installation guidance, project overview, build example, live-source caveat, and repository rebuild instructions.
 - User workflow preference: do not create pull requests; AJ will open PRs manually.

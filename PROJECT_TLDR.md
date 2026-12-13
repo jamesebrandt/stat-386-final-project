@@ -80,7 +80,7 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 - [ ] Make the app public (on the app: **Share** → **Make this app public**). Apps from a private repo start
       private, so graders can't open it yet. Community Cloud allows only one private app per workspace.
 - [ ] GitHub Pages site (Quarto): outlines created in `website/` and pushed to `gh-pages` (`https://jamesebrandt.github.io/stat-386-final-project/`); still need to fill in technical report, package docs, executed tutorial, and have James enable Pages / repo visibility in GitHub Settings.
-- [ ] Rewrite `README.md` (install, reproduce, links). Not yet: waiting on the site.
+- [x] Rewrite `README.md` with project overview, release-wheel installation, build example, data caveat, and repo workflow.
 - [ ] Spot-check matches: perimeter-less fires with many pieces, recurring hot spots, a sample of unmatched big fires.
 - [ ] Fresh-environment check: `uv sync`, `uv run firelink-build`, `uv run pytest`.
 - [x] Built the wheel and confirmed it can load the bundled FIRMS JSON.
