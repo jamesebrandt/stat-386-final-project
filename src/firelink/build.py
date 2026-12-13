@@ -70,7 +70,6 @@ def build(start_year: int = 2015, end_year: int = 2024,
         out.mkdir(parents=True, exist_ok=True)
         for name, table in tables.items():
             if name == "perimeters":
-                import json
                 (out / "perimeters_ut.geojson").write_text(json.dumps(table), encoding="utf-8")
             else:
                 table.to_parquet(out / f"{name}.parquet", index=False)

@@ -48,19 +48,6 @@ fl.rate_table(by_size, "size_class")
 
 The rate table includes counts, the matched share, and a Wilson 95% interval. `final_acres` is the final reported size, not the size when the fire was first reported.
 
-## Optionally save results
+## Saving results
 
-Choose any writable folder. Tables are saved as Parquet, while perimeters are saved as GeoJSON:
-
-```{python}
-saved = fl.build(output_dir="my_firelink_results")
-loaded = fl.load_processed("my_firelink_results")
-```
-
-You can also build files from a terminal without assigning a default output location:
-
-```bash
-uv run firelink-build --output-dir my_firelink_results
-```
-
-Omit `--output-dir` to build and report row counts without saving files.
+The tables are pandas DataFrames. If you want to keep one, you can save it using any method or format that fits your workflow.

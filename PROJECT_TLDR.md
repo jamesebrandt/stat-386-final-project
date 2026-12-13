@@ -83,7 +83,8 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 - [ ] Rewrite `README.md` (install, reproduce, links). Not yet: waiting on the site.
 - [ ] Spot-check matches: perimeter-less fires with many pieces, recurring hot spots, a sample of unmatched big fires.
 - [ ] Fresh-environment check: `uv sync`, `uv run firelink-build`, `uv run pytest`.
-- [ ] Verify package distribution includes bundled FIRMS JSON; tutorial build requests live WFIGS/perimeters and returns DataFrames; optional output folder reloads with `load_processed()`.
+- [x] Built the wheel and confirmed it can load the bundled FIRMS JSON.
+- [ ] Run the tutorial walkthrough in a fresh environment; the WFIGS/perimeter request requires internet access.
 - [ ] **Dec 16:** submit the website URL.
 
 ## Where things are
