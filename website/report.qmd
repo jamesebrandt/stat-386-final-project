@@ -23,13 +23,17 @@ By comparing these two datasets, we investiagte the extent to which satellite ob
 
 ## Data Acquisition, Cleaning, and Preparation
 
-We obtained WFIGS incident records through an API request for Utah (US-UT) with discovery dates from January 1, 2015 through December 31, 2024. The request included wildfire (WF) and prescribed-fire (RX) records, which are intentional fires. Our anlysis focused primarily on wildfire incidents.
+We obtained WFIGS incident records through an API request for Utah (US-UT) with discovery dates from January 1, 2015 through December 31, 2024. There were also records on prescribed fires (RX) records, which are essentially intentional fires, but we decided to focus our anlysis on wildfire incidents, because these fires cause the damage we want to minimize.
 
 For our satellite data, we manually requested archived S-NPP satellite-detection data through the NASA FIRMS website for the same years as stated above. These anomaly detections come from the VIIRS instrument aboard the S-NPP satellite.
 
 We also made a seperate API call to obtain mapped fire perimeters as a separate dataset from NIFC’s InterAgency Fire Perimeter History service. The perimeter features were requested for the Utah area and the specified study years. Each perimeter record was joined to a WFIGS incident by matching its IRWIN ID (essentially a wild fire ID) to the incident’s IRWIN ID. If multiple perimeter features shared an ID, their mapped shapes were combined.
 
+### Cleaning
+
 We prepared the incident and satellite data for comparison by converting dates and times to UTC and giving fields/features consistent names. Incident records without coordinates or discovery times were excluded, and duplicate incident IDs were reduced to one record. Duplicate satellite detections with the same location, acquisition time, and satellite were removed. 
+
+### Processing and Joining Logic
 
 Before joining our wildifre incident records to the satellite data, we clustered S-NPP detections into satellite-fire events when they were within 1.5 km and 72 hours of one another. We then looked for possible WFIGS matches for each event.
 
@@ -45,18 +49,68 @@ A satellite-fire cluster matched to a WFIGS incident is a possible association b
 
 ## Exploratory Analysis and Findings
 
-<!-- Outline: Tie every summary and figure to the motivating question with denominators, group sizes, and uncertainty. -->
+Across 2015–2024, the cleaned data included 11,419 Utah WFIGS wildfire (WF) records and 56,256 S-NPP VIIRS detections within Utah. Grouping the detections classified as presumed vegetation fires (type == 0) produced 4,651 satellite-fire events. Our perimeter matching method linked 587 WFIGS wildfire records to at least one event, giving a match rate of about 5.1%. 
 
-- **Overall match summary:** `[TBD: compare point join, satellite-first S-NPP, and all-satellites match rates]`
-- **Detection rate by final fire size:** `[TBD: rate table / Wilson intervals across size classes]`
-- **Satellite lead time and overpass timing:** `[TBD: distribution of sat_lead_hours, day vs. night, early-morning vs. afternoon discovery]`
-- **What newer satellites add (2018–2024):** `[TBD: S-NPP vs. +NOAA-20 vs. +MODIS for 10+ acre fires]`
-- **Wildfires vs. prescribed burns:** `[TBD: comparison with RX records]`
-- **Unmatched detections, recurring hot spots, and cloud check:** `[TBD: Uinta Basin / Wasatch Front hot spots, 100+ acre unmatched fires weather summary]`
-- **Case study — one fire splitting into many satellite fires:** `[TBD: Dollar Ridge / perimeter examples]`
-- **Interactive exploration:** `[TBD: guide readers to specific tabs in https://firelink.streamlit.app/]`
+We define satellite lead time as the WFIGS discovery time minus the event’s first satellite detection time. Positive values mean the satellite detection came before the recorded WFIGS discovery time.
+
+### Fire size was strongly associated with satellite matching
+We found that, not surprisingly, the match rate increased with reported fire size @fig-seen-by-size contains a line plot of fire size (grouped in bins) plotted against the percentage of fires in those bins who were matcched with satellite data. 
+
+Also, most WFIGS records that had a reported size were for very small fires, and those fires were rarely matched with satellite data. A visualization of fire counts with certain sizes and the proportion of those fires that matched satellite data can be seen in @fig-size-mix (the right endpoint of the binds is inclusive). Not visualized in @fig-size-mix is a another 95 records had no reported final acreage; one of these matched a satellite-fire event. Overall, larger fires were much more likely to be matched than smaller fires, which makes sense. Once again, this is simply an association in our data, rather than proof that size alone caused a detection.
+
+![Satellite match rates by wildfire size.](figures/fig01_seen_by_size.png){#fig-seen-by-size}
+
+![Distribution of WFIGS wildfire records by size.](figures/fig02_size_mix.png){#fig-size-mix}
+
+### Satellite detections usually followed recorded discovery
+
+Among the 586 matched incidents with reported fire size, the satellite detection usually came after the WFIGS discovery time (see @fig-lead-time, which contains density plots of lead time). For fires under 100 acres, the median lead time was −0.6 hours, and the satellite detection came first for 26% of matches (reminder that positive lead times mean the satellite detection came before the recorded WFIGS discovery time). For fires of 100 acres or more, the median lead time was −3.5 hours, and the satellite detection came first for 10% of those fires.
+
+S-NPP detections in our data were concentrated around approximately 3:20 a.m. and 2:20 p.m. local time, while WFIGS discovery times peaked in the mid-afternoon (@fig-time-of-day). This timing may help explain why detections often followed recorded discovery: a fire first reported after the afternoon satellite pass might not be observed until a later pass (Satellite pass times are seen in the orange vertical lines of @fig-time-of-day). Satellite-first detections were also more common among early-morning discoveries: 13 of the 23 matched fires reported between 4 a.m and 8 a.m. had a satellite detection first. It's interesting to note the hours where satellites had a lead time correspond to the hours in which people are ususally asleep.
+
+![S-NPP observation and WFIGS discovery patterns by local time.](figures/fig03_time_of_day.png){#fig-time-of-day}
+
+![Satellite lead time for matched wildfire incidents.](figures/fig04_lead_time.png){#fig-lead-time}
+
+### Seasonal patterns varied by data source; yearly rates showed no clear trend
+
+WFIGS wildfire records peaked in July. S-NPP satellite-fire events also showed strong summer activity, along with spring and fall peaks (Figure @fig-season). Some unmatched spring and fall events may reflect prescribed or agricultural burning, but the data alone cannot establish their source. Among fires of at least 10 acres, monthly match rates were roughly 33%–56% from March through November.
+
+Annual match rates for fires of at least 100 acres ranged from approximately 46% to 82% (Figure @fig-years). The number of large incidents was small in some years, ranging from 10 to 90. The share of matched fires of at least 10 acres detected before recorded discovery ranged from 0% to 27%, across years with 11–74 matched fires. We did not observe a clear upward trend in these annual results.
+
+![Seasonal patterns in wildfire records and satellite-fire events.](figures/fig05_season.png){#fig-season}
+
+![Year-to-year patterns in satellite matching and lead time.](figures/fig07_years.png){#fig-years}
+
+
+### FRP varied across matched and unmatched satellite-fire events
+Among matched incidents, reported fire size and fire radiative power (FRP) at the first satellite detection had a positive association (Spearman’s ρ = 0.50, n = 587; Figure @fig-heat). The relationship was not exact: fires of similar reported size showed a wide range of FRP values.
+
+The 4,651 satellite-fire events also differed in peak FRP by label. The 821 events linked to WFIGS wildfire records had the highest median peak FRP, around 10 MW, with some much higher values. Events in recurring hot-spot areas had a median near 1 MW; unmatched single-pixel events had a median around 3.5 MW. Other unmatched events had a median around 11 MW, similar to the matched group. High FRP by itself therefore did not identify whether an event was a WFIGS wildfire.
+
+![Fire radiative power across satellite-fire event groups.](figures/fig06_heat.png){#fig-heat}
+
+### Recurring hot spots accounted for many unmatched events
+Of the 4,651 satellite-fire events, 3,830 were not matched to a WFIGS wildfire record. FIRMS had already classified 5,812 individual detections as static land sources (type == 2) and 66 as offshore (type == 3). Separately, our analysis identified 60 recurring grid cells, each about 750 m across, with type-0 detections on at least eight different days spanning at least three years. Satellite-fire events with most of their detections in those cells were labeled recurring hot spots; these accounted for 1,179 events.
+
+The recurring cells were concentrated in the Uinta Basin and along the Wasatch Front (Figure @fig-flares-map). About 88% of detections in recurring cells occurred at night, compared with 57% for matched wildfire detections, 19% for unmatched single-pixel events, and 32% for other unmatched events (Figure @fig-flares-profile). These patterns are consistent with recurring industrial heat sources, but we did not verify individual locations on the ground.
+
+![Map of recurring hot-spot cells in Utah.](figures/fig08_flares_map.png){#fig-flares-map}
+
+![Detection profiles for recurring hot spots and other event groups.](figures/fig09_flares_profile.png){#fig-flares-profile}
+
+### Clustering and spatial matching affected which events were linked
+A single long-running incident can appear as multiple satellite-fire events when detections are separated by a gap longer than the clustering rule can bridge. For example, the 2018 Dollar Ridge fire, reported at 70,003 acres, was represented by 10 S-NPP satellite-fire events (Figure @fig-fire-split). The largest event contained 2,261 detections at the start of the incident; another event began 31 days later and contained 453 detections, while the remaining events contained 1–11 detections each. These separate events fell within the mapped perimeter and were linked to the same WFIGS incident.
+
+The reported incident point did not always lie close to the satellite detections. Among matched fires of at least 1,000 acres, roughly one in nine had its nearest detection 2–6 km from the reported point (Figure @fig-join-space). This illustrates why a fixed 2 km search around the point alone could miss some detections and why the analysis used mapped perimeters and a size-adjusted search radius.
+
+![An example of one wildfire represented by multiple satellite-fire events.](figures/fig10_fire_split.png){#fig-fire-split}
+
+![Distances between matched satellite detections and WFIGS incident points.](figures/fig14_join_space.png){#fig-join-space}
 
 ## Answer, Limitations, and Next Steps
+
+
 
 - **Direct answer:** `[TBD: concise evidence-backed answer to the motivating question]`
 - **Key limitations:**
@@ -67,21 +121,12 @@ A satellite-fire cluster matched to a WFIGS incident is a possible association b
 - **Association vs. causation & generalizability:** `[TBD: boundaries on generalizing beyond Utah 2015–2024]`
 - **Reasonable next steps:** `[TBD: spot-checks, finer weather/geostationary GOES comparison, etc.]`
 
-## Contributions and AI Assistance
-
-- **Group member contributions:**
-  - `[TBD: Member 1 — substantive contributions and commit/PR references]`
-  - `[TBD: Member 2 — substantive contributions and commit/PR references]`
-  - `[TBD: Member 3 — substantive contributions and commit/PR references]`
-- **AI assistance disclosure:**
-  - `[TBD: tools/models used, tasks assisted, recommendations adopted/rejected, and human verification steps from records/]`
-
-## References and Reproducibility
+## References, Reproducibility. and Contributions
 
 - **Data and literature citations:** `[TBD]`
 - **Project links:**
   - GitHub repository: <https://github.com/jamesebrandt/stat-386-final-project>
-  - Final commit / release tag: `[TBD]`
   - Hosted Streamlit app: <https://firelink.streamlit.app/>
   - Package documentation: [Package Reference](reference.qmd)
   - Executed walkthrough: [Tutorial](tutorial.qmd)
+- Contribution Breakdown (including AI Assistance) (link to summary?)
