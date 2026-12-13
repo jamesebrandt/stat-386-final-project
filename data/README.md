@@ -1,30 +1,28 @@
 # Data
 
-**TL;DR:** `raw/` holds what we download, `processed/` holds the cleaned and joined tables the notebooks and app read; rebuild everything with `uv run firelink-build`.
+**TL;DR:** The FIRMS JSON archive is bundled with `firelink`; build requests current WFIGS and perimeter data, returns DataFrames, and saves Parquet only when given an output folder.
 
 Scope: Utah, 2015–2024. Sources were accessed on 2026-12-08 unless noted.
 
 ## Rebuild
 
-```bash
-uv sync
+```python
+import firelink as fl
+tables = fl.build()
 ```
 
-```bash
-uv run firelink-build
-```
-
-That downloads missing WFIGS wildfire records and perimeters into `data/raw/downloads/` (not committed),
-then processes AJ's committed S-NPP archive and writes `data/processed/`. Use `--no-download` to only
-process files already on disk.
+The FIRMS JSON is included in the installed package. `build()` requests WFIGS wildfire records and fire
+perimeters, returns a dictionary of DataFrames plus GeoJSON, and does not save files by default. To save
+Parquet tables and the perimeter GeoJSON, pass a destination such as `fl.build(output_dir="results")`.
+The CLI equivalent is `uv run firelink-build --output-dir results`.
 
 ## Folders
 
 | Path | In git? | What |
 |---|---|---|
-| `raw/firms_snpp_utah_archive/` | yes | NASA FIRMS S-NPP VIIRS archive for Utah, 2015–2024 (56,263 source pixels). Downloaded from FIRMS by AJ (added 2026-12-01); see its README. This is the only satellite source for the build. |
-| `raw/downloads/` | no | WFIGS wildfire records and NIFC fire perimeters downloaded by `firelink-build`. |
-| `processed/` | yes | Clean tables written by `firelink-build`. Committed so the app and notebooks run without downloading. |
+| `raw/firms_snpp_utah_archive/` | yes | Original NASA FIRMS S-NPP VIIRS archive for Utah, 2015–2024. |
+| `src/firelink/data/fire_archive_SV-C2_858649.json` | yes | Package copy of the FIRMS archive, included in built distributions. |
+| `processed/` | yes | Project's saved analysis tables used by the app and notebooks; a package user's build does not write here automatically. |
 
 ## Sources
 

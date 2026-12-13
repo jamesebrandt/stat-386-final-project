@@ -30,6 +30,7 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/firelink"]
+force-include = {"src/firelink/data/fire_archive_SV-C2_858649.json" = "firelink/data/fire_archive_SV-C2_858649.json"}
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

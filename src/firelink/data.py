@@ -1,4 +1,4 @@
-"""Load the processed tables written by ``firelink-build``."""
+"""Load processed tables that the user previously saved with ``build(output_dir=...)``."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ def find_processed_dir(start: str | Path | None = None) -> Path:
         cand = folder / "data" / "processed"
         if cand.is_dir():
             return cand
-    raise FileNotFoundError("Could not find data/processed. Run `uv run firelink-build` from the repo root.")
+    raise FileNotFoundError("Could not find data/processed. Pass the folder used as build(output_dir=...).")
 
 
 def load_processed(processed_dir: str | Path | None = None) -> dict[str, object]:

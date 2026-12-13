@@ -12,6 +12,7 @@ Two tables come out of this module:
 from __future__ import annotations
 
 import json
+from importlib.resources import files
 from pathlib import Path
 
 import numpy as np
@@ -94,12 +95,13 @@ def clean_incidents(raw: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def load_firms(path: str | Path) -> pd.DataFrame:
-    """Read a FIRMS file (archive JSON or country CSV) without changing it."""
-    path = Path(path)
-    if path.suffix == ".json":
-        return pd.read_json(path, dtype={"acq_time": str, "type": int})
-    return pd.read_csv(path, dtype={"acq_time": str, "satellite": str})
+def load_firms(path: str | Path | None = None) -> pd.DataFrame:
+    """Read a FIRMS archive JSON, defaulting to the archive bundled with firelink."""
+    if path is None:
+        source = files("firelink").joinpath("data/fire_archive_SV-C2_858649.json")
+        with source.open("r", encoding="utf-8") as stream:
+            return pd.read_json(stream, dtype={"acq_time": str, "type": int})
+    return pd.read_json(path, dtype={"acq_time": str, "type": int})
 
 
 def _confidence_class(conf: pd.Series) -> pd.Series:

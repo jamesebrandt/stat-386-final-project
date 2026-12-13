@@ -1,115 +1,59 @@
 ---
 title: "Package Reference"
-subtitle: "Public API and CLI documentation for firelink"
+subtitle: "Core user API for firelink"
 toc: true
 ---
 
-<!-- Outline: Organized by task using the public exports in src/firelink/__init__.py.
-     For each function, document purpose, arguments, return values, assumptions, and a short example. -->
+**TL;DR:** `firelink` bundles the project FIRMS archive, requests current WFIGS/perimeter data when building, and returns analysis tables as pandas DataFrames.
 
-## Package Overview
+## Build the project tables
 
-- **Import convention:** `import firelink as fl`
-- **Sign convention:** `sat_lead_hours` = official discovery time minus first satellite detection time (positive means the satellite saw the fire first).
-- **CLI entry point:** `firelink-build` (`firelink.build:main`) — downloads missing data and builds `data/processed/`.
-  - Flags: `--weather`, `--no-download` `[TBD: verify exact CLI flags and defaults]`
+### `build(start_year=2015, end_year=2024, output_dir=None)`
 
-## Data Acquisition (`firelink.acquire`)
+Builds Utah wildfire analysis tables using the bundled FIRMS S-NPP JSON archive and current WFIGS incident/perimeter services.
 
-Functions for fetching source data from NIFC WFIGS, NASA FIRMS, and NASA POWER.
+- **Returns:** a dictionary with DataFrames named `incidents`, `detections`, `sat_fires_snpp`, `incident_matches`, `links_snpp`, and `hotspot_cells`, plus perimeter GeoJSON under `perimeters`.
+- **Saving:** by default, tables stay in memory. Pass `output_dir="results"` to save DataFrames as Parquet and perimeters as GeoJSON in that folder.
+- **Network:** WFIGS and perimeter requests require an internet connection. FIRMS is bundled and is not downloaded during the build.
 
-### `fetch_wfigs_incidents(...)`
-- **Purpose:** `[TBD]`
-- **Arguments & Returns:** `[TBD]`
-- **Assumptions / Notes:** `[TBD]`
+```python
+import firelink as fl
 
-### `fetch_perimeters(...)`
-- **Purpose:** `[TBD]`
-- **Arguments & Returns:** `[TBD]`
+tables = fl.build()
+incidents = tables["incidents"]
+```
 
-### `fetch_firms_country_year(...)`
-- **Purpose:** `[TBD]`
-- **Arguments & Returns:** `[TBD]`
+### `load_processed(processed_dir=None)`
 
-### `fetch_power_hourly(...)`
-- **Purpose:** `[TBD]`
-- **Arguments & Returns:** `[TBD]`
+Loads saved build outputs into a dictionary. Pass the folder supplied to `build(output_dir=...)`; omitting it searches upward for `data/processed/` for compatibility with the project app and notebooks.
 
-## Loading & Cleaning (`firelink.data`, `firelink.clean`)
+## Load and clean source tables
 
-Functions for reading raw or processed tables and standardizing timestamps, coordinates, and size bins.
+- `load_wfigs_json(path)` reads a WFIGS JSON bundle into a DataFrame.
+- `load_firms(path=None)` reads the bundled FIRMS archive JSON by default; pass a path to read another archive JSON.
+- `clean_incidents(raw)` standardizes WFIGS incident records, parses times, and derives final-size categories.
+- `clean_detections(raw)` standardizes FIRMS detections and derives UTC/local time and sensor fields.
+- `size_class(acres)` bins final reported acres; `SIZE_LABELS` provides the labels.
 
-### `load_processed(...)`
-- **Purpose:** Load the cleaned and joined parquet tables from `data/processed/`.
-- **Arguments & Returns:** `[TBD]`
+## Group detections and match incidents
 
-### `load_wfigs_json(...)` / `load_firms(...)`
-- **Purpose:** `[TBD]`
-- **Arguments & Returns:** `[TBD]`
+- `build_satellite_fires(detections, link_km=1.5, link_hours=72)` returns detections with satellite-fire IDs and a summary DataFrame. Pixels are chained when within both thresholds.
+- `link_detections(detections, link_km=1.5, link_hours=72)` returns group IDs for each detection.
+- `summarize_satellite_fires(detections, id_col="sat_fire_id")` summarizes each group.
+- `match_fires_to_incidents(fires, detections, incidents, ...)` returns candidate links and incident summaries, using spatial and temporal rules. Positive `sat_lead_hours` means the satellite detection came first.
+- `perimeters_by_incident(geojson)` indexes perimeter geometries by incident ID.
+- `fetch_wfigs_incidents(...)` and `fetch_perimeters(...)` retrieve the source records used by `build()`.
 
-### `clean_incidents(...)` / `clean_detections(...)` / `combine_detections(...)`
-- **Purpose:** `[TBD]`
-- **Arguments & Returns:** `[TBD]`
+## Summarize results
 
-### `size_class(...)` and `SIZE_LABELS`
-- **Purpose:** `[TBD]`
-- **Arguments & Returns:** `[TBD]`
+- `wilson_interval(k, n, z=1.96)` returns lower and upper confidence bounds for a proportion.
+- `rate_table(df, by, flag="matched")` counts records and matches by group and computes rates and Wilson intervals.
+- `lead_time_table(df, by=None, col="sat_lead_hours")` summarizes satellite lead time overall or by group.
+- `recurring_hotspots(detections, ...)` identifies recurring detection cells.
+- `label_satellite_fires(fires, links, recurring_ids)` assigns project labels to satellite fires.
 
-## Building Satellite Fires (`firelink.events`)
+## Geometry
 
-Functions for clustering active-fire detections into multi-pixel satellite fire events.
-
-### `build_satellite_fires(...)`
-- **Purpose:** `[TBD]`
-- **Arguments & Returns:** `[TBD]`
-- **Assumptions:** `[TBD: default space/time thresholds, vegetation-fire filtering]`
-
-### `link_detections(...)` / `summarize_satellite_fires(...)`
-- **Purpose:** `[TBD]`
-- **Arguments & Returns:** `[TBD]`
-
-## Matching Incidents & Detections (`firelink.match`)
-
-Functions for linking satellite fires (or raw pixels) to WFIGS incident records.
-
-### `match_fires_to_incidents(...)`
-- **Purpose:** `[TBD]`
-- **Arguments & Returns:** `[TBD]`
-- **Assumptions:** `[TBD: perimeter buffer, radius scaling, time window, tie-breaking]`
-
-### `perimeters_by_incident(...)`
-- **Purpose:** `[TBD]`
-- **Arguments & Returns:** `[TBD]`
-
-### `point_match(...)`
-- **Purpose:** `[TBD: legacy point-based join kept for comparison]`
-- **Arguments & Returns:** `[TBD]`
-
-## Analysis & Summaries (`firelink.analyze`)
-
-Functions for detection rates, confidence intervals, lead times, recurring hot spots, and overpass checks.
-
-### `rate_table(...)` / `wilson_interval(...)`
-- **Purpose:** `[TBD]`
-- **Arguments & Returns:** `[TBD]`
-
-### `lead_time_table(...)`
-- **Purpose:** `[TBD]`
-- **Arguments & Returns:** `[TBD]`
-
-### `recurring_hotspots(...)` / `label_satellite_fires(...)`
-- **Purpose:** `[TBD]`
-- **Arguments & Returns:** `[TBD]`
-
-### `overpass_local_hours(...)` / `count_overpasses(...)`
-- **Purpose:** `[TBD]`
-- **Arguments & Returns:** `[TBD]`
-
-## Geometry & Visualization (`firelink.geo`, `firelink.plots`)
-
-### `haversine_km(...)` / `in_polygon(...)` / `UTAH_POLYGON`
-- **Purpose:** `[TBD]`
-- **Arguments & Returns:** `[TBD]`
-
-### Plotting Helpers (`firelink.plots`)
-- **Purpose:** `[TBD: document plotting helpers used by notebooks/report if exposed]`
+- `haversine_km(...)` calculates great-circle distance in kilometers.
+- `in_polygon(lon, lat, polygon=UTAH_POLYGON, buffer_deg=0.0)` identifies coordinates inside a polygon.
+- `UTAH_POLYGON` is the project's Utah boundary geometry.

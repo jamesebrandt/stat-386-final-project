@@ -1,6 +1,6 @@
 # NASA FIRMS S-NPP archive for Utah, 2015–2024
 
-**TL;DR:** 56,263 S-NPP VIIRS active-fire pixels over Utah (2015-01-01 to 2025-01-01) from a NASA FIRMS archive download; `firelink-build` reads this file for S-NPP.
+**TL;DR:** 56,263 S-NPP VIIRS active-fire pixels over Utah (2015-01-01 to 2025-01-01) from a NASA FIRMS archive download; a copy is bundled inside `firelink` for package builds.
 
 - Source: NASA FIRMS archive download tool, <https://firms.modaps.eosdis.nasa.gov/download/>.
 - Product: Suomi NPP VIIRS 375 m active fire, Collection 2 (standard, not near-real-time).

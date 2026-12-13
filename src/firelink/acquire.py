@@ -1,4 +1,4 @@
-"""Download the public source data: WFIGS incidents, NASA FIRMS detections, and fire perimeters.
+"""Download WFIGS incident records and fire perimeters used by the build.
 
 None of these sources needs an API key. Every function takes its region and dates as
 arguments, so the same code works for other states or years.
@@ -6,14 +6,11 @@ arguments, so the same code works for other states or years.
 Sources
 -------
 - WFIGS Incident Locations (NIFC): one point per reported fire, with discovery time and final size.
-- NASA FIRMS yearly country files: VIIRS S-NPP active-fire detections.
 - InterAgency Fire Perimeter History (NIFC): mapped burn perimeters for larger fires, linked by IRWIN ID.
 """
 
 from __future__ import annotations
 
-import csv
-import io
 import json
 import time
 from datetime import datetime, timezone
@@ -22,7 +19,7 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-from .geo import UTAH_POLYGON, in_polygon
+from .geo import UTAH_POLYGON
 
 WFIGS_LOCATIONS_URL = (
     "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/"
@@ -32,13 +29,6 @@ PERIMETER_HISTORY_URL = (
     "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/"
     "InterAgencyFirePerimeterHistory_All_Years_View/FeatureServer/0/query"
 )
-FIRMS_COUNTRY_URL = "https://firms.modaps.eosdis.nasa.gov/data/country"
-
-# FIRMS file names use these sensor codes.
-FIRMS_SENSORS = {
-    "viirs-snpp": "VIIRS S-NPP",
-}
-
 # WFIGS date fields arrive as epoch milliseconds.
 WFIGS_DATE_FIELDS = {
     "ContainmentDateTime", "ControlDateTime", "CreatedOnDateTime_dt", "FinalFireReportApprovedDate",
@@ -140,60 +130,6 @@ def fetch_wfigs_incidents(
     return pd.DataFrame(records)
 
 
-def fetch_firms_country_year(
-    sensor: str,
-    year: int,
-    out_dir: str | Path,
-    polygon=UTAH_POLYGON,
-    country: str = "United_States",
-    buffer_deg: float = 0.01,
-    overwrite: bool = False,
-) -> Path | None:
-    """Download one NASA FIRMS yearly country CSV and keep only detections inside ``polygon``.
-
-    The full US file (tens of MB) is streamed and filtered line by line, so only the
-    clipped file is written to ``out_dir`` as ``{sensor}_{year}_clipped.csv``.
-
-    Parameters
-    ----------
-    sensor : ``"viirs-snpp"`` (S-NPP only; this project uses AJ's committed archive).
-    year : calendar year.
-    polygon : shapely polygon (lon/lat) to keep; defaults to Utah.
-    buffer_deg : grow the polygon slightly so border pixels are kept (0.01 degree is ~1 km).
-
-    Returns the clipped CSV path, or ``None`` if FIRMS has no file for that sensor and year.
-    """
-    out_dir = Path(out_dir)
-    if sensor not in FIRMS_SENSORS:
-        raise ValueError(f"Unsupported FIRMS sensor {sensor!r}; use 'viirs-snpp'.")
-    dest = out_dir / f"{sensor}_{year}_clipped.csv"
-    if dest.exists() and not overwrite:
-        return dest
-    url = f"{FIRMS_COUNTRY_URL}/{sensor}/{year}/{sensor}_{year}_{country}.csv"
-    with requests.get(url, stream=True, timeout=300) as resp:
-        if resp.status_code == 404:
-            return None
-        resp.raise_for_status()
-        lines = resp.iter_lines(decode_unicode=True)
-        header = next(lines)
-        reader_cols = next(csv.reader([header]))
-        i_lat, i_lon = reader_cols.index("latitude"), reader_cols.index("longitude")
-        minx, miny, maxx, maxy = polygon.buffer(buffer_deg).bounds
-        kept = [header]
-        for line in lines:
-            if not line:
-                continue
-            parts = line.split(",")
-            lat, lon = float(parts[i_lat]), float(parts[i_lon])
-            if miny <= lat <= maxy and minx <= lon <= maxx:
-                kept.append(line)
-    df = pd.read_csv(io.StringIO("\n".join(kept)))
-    df = df[in_polygon(df["longitude"], df["latitude"], polygon, buffer_deg)]
-    out_dir.mkdir(parents=True, exist_ok=True)
-    df.to_csv(dest, index=False)
-    return dest
-
-
 def fetch_perimeters(
     bbox: tuple[float, float, float, float] = UTAH_POLYGON.bounds,
     start_year: int = 2015,
@@ -238,4 +174,4 @@ def fetch_perimeters(
     return collection
 
 
-__all__ = ["FIRMS_SENSORS", "fetch_wfigs_incidents", "fetch_firms_country_year", "fetch_perimeters"]
+__all__ = ["fetch_wfigs_incidents", "fetch_perimeters"]

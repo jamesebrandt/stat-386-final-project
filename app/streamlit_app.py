@@ -8,7 +8,7 @@ Run from the repository root:
 Hosted on Streamlit Community Cloud with entrypoint ``app/streamlit_app.py``; it installs
 ``app/requirements.txt`` and imports firelink from ``src/``.
 
-Reads the processed tables in data/processed/ (built by `uv run firelink-build`) and uses the
+Reads the project's committed processed tables in data/processed/ and uses the
 firelink package for every summary it shows.
 """
 
@@ -76,7 +76,7 @@ def rate_chart(table: pd.DataFrame, x: str, title: str, sort=None) -> alt.Chart:
 
 # --------------------------------------------------------------------------- sidebar
 if not DATA_DIR.exists():
-    st.error("No processed data found. From the repository root run `uv run firelink-build`.")
+    st.error("No processed data found. Build from the repository root with `uv run firelink-build --output-dir data/processed`.")
     st.stop()
 d = load()
 wf, det, matches = d["wf"], d["detections"], d["incident_matches"]

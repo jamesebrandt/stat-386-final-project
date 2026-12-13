@@ -2,7 +2,7 @@
 
 **TL;DR:** Utah wildfires 2015–2024: we build "satellite fires" from NASA FIRMS heat pixels, match them to the official WFIGS records, and ask which fires satellites see and how early. Package, data, EDA and a draft app ([firelink.streamlit.app](https://firelink.streamlit.app/)) exist; the website and report are left (due Dec 16).
 
-Last updated: 2026-12-11. Rules for changes and merging: `AGENTS.md`.
+Last updated: 2026-12-13. Rules for changes and merging: `AGENTS.md`.
 Group: James Brandt, AJ Lapicola, Jeremy Ng. Proposal: [Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0) (group members only).
 Nothing here is a group decision unless it says so.
 
@@ -83,21 +83,22 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 - [ ] Rewrite `README.md` (install, reproduce, links). Not yet: waiting on the site.
 - [ ] Spot-check matches: perimeter-less fires with many pieces, recurring hot spots, a sample of unmatched big fires.
 - [ ] Fresh-environment check: `uv sync`, `uv run firelink-build`, `uv run pytest`.
+- [ ] Verify package distribution includes bundled FIRMS JSON; tutorial build requests live WFIGS/perimeters and returns DataFrames; optional output folder reloads with `load_processed()`.
 - [ ] **Dec 16:** submit the website URL.
 
 ## Where things are
 
 | Path | What |
 |---|---|
-| `src/firelink/` | The package: `acquire` (downloads), `clean`, `events` (satellite fires), `match` (both joins), `analyze`, `build` (one-command pipeline), `data` (load processed tables), `plots`, `geo` |
+| `src/firelink/` | The package: bundled FIRMS JSON; `acquire` (WFIGS/perimeter requests), `clean`, `events` (satellite fires), `match`, `analyze`, `build` (in-memory pipeline, optional output folder), `data` (load saved tables), `plots`, `geo` |
 | `tests/` | `uv run pytest` (16 tests on small synthetic data) |
 | `data/README.md` | Data dictionary, sources, how to rebuild |
 | `data/raw/firms_snpp_utah_archive/` | FIRMS S-NPP archive for Utah (committed) |
-| `data/raw/downloads/` | Everything else `firelink-build` downloads (gitignored) |
+| `data/raw/downloads/` | Legacy local source downloads (gitignored); package builds now request WFIGS/perimeters in memory |
 | `data/processed/` | Clean tables the notebooks and app read (committed, 7.7 MB) |
 | `notebooks/01_point_join_eda.ipynb` | The group's first point join, sign bug fixed |
 | `notebooks/02_satellite_fire_eda.ipynb` | EDA of the satellite-first join; figures in `notebooks/figures/` |
-| `app/streamlit_app.py` | Draft app, live at <https://firelink.streamlit.app/>. Locally: `uv sync --extra app`, then `uv run streamlit run app/streamlit_app.py` |
+| `app/streamlit_app.py` | Draft app, live at <https://firelink.streamlit.app/>. Locally: `uv sync --extra app`, then `uv run streamlit run app/streamlit_app.py`; reads committed `data/processed/` tables |
 | `app/requirements.txt` | Dependencies Streamlit Community Cloud installs for the hosted app |
 | `website/` | Quarto GitHub Pages site outlines (`_quarto.yml`, `index`, `report`, `tutorial`, `reference`); rendered site pushed to `gh-pages` |
 | `docs/` | Assignment (PDF + text), proposal PDF, satellite-detection explainer |
