@@ -1,15 +1,10 @@
 """Match satellite detections to incident records.
 
-Two methods live here:
-
-1. :func:`match_fires_to_incidents` (the "satellite-first" join): start from satellite fires
+The satellite-first join starts from satellite fires
    (see :mod:`firelink.events`) and link each one to the incident record it most likely
    belongs to. Handles big fires that move far from their reported origin and long fires
    the satellite sees in several separate pieces.
-2. :func:`point_match` (the group's first join, Dec 2): for each incident point, look for any
-   pixel within a fixed radius and time window around discovery.
-
-**Sign convention (both methods):** ``sat_lead_hours = discovery time - first satellite
+**Sign convention:** ``sat_lead_hours = discovery time - first satellite
 detection``. Positive means the satellite saw the fire *before* it was officially
 discovered; negative means after.
 """
@@ -193,44 +188,3 @@ def summarize_incident_matches(incidents, links, detections, fires, id_col: str 
     out["n_sat_fires"] = out["n_sat_fires"].fillna(0).astype(int)
     out["sat_lead_hours"] = (out["discovery_utc"] - out["first_detection_utc"]).dt.total_seconds() / 3600
     return out.drop(columns="discovery_utc")
-
-
-def point_match(
-    incidents: pd.DataFrame,
-    detections: pd.DataFrame,
-    radius_km: float = 2.0,
-    before_hours: float = 48.0,
-    after_hours: float = 72.0,
-) -> pd.DataFrame:
-    """The group's first join: pixels within ``radius_km`` of each incident point and between
-    ``before_hours`` before and ``after_hours`` after discovery.
-
-    Ported from ``scratch/2026-12-01/join_utah_wfigs_firms.py`` with the same defaults.
-    Returns one row per incident with ``matched``, ``first_detection_utc``, ``sat_lead_hours``
-    (positive = satellite first), ``frp_first``, ``n_pixels_first``, ``daynight_first`` and
-    ``n_detections`` (all pixels in the window).
-    """
-    det = detections.reset_index(drop=True)
-    inc = incidents.reset_index(drop=True)
-    tree = cKDTree(to_xyz_km(det["lat"], det["lon"]))
-    neighbors = tree.query_ball_point(to_xyz_km(inc["lat"], inc["lon"]), r=radius_km)
-    det_t = _ns(det["acq_utc"])
-    disc_t = _ns(inc["discovery_utc"])
-    before_ns, after_ns = int(before_hours * 3.6e12), int(after_hours * 3.6e12)
-    rows = []
-    for i, idx in enumerate(neighbors):
-        rec = {"incident_id": inc.at[i, "incident_id"], "matched": False}
-        if idx:
-            idx = np.asarray(idx)
-            ok = (det_t[idx] >= disc_t[i] - before_ns) & (det_t[idx] <= disc_t[i] + after_ns)
-            idx = idx[ok]
-            if idx.size:
-                sub = det.iloc[idx]
-                t_first = sub["acq_utc"].min()
-                first = sub[sub["acq_utc"] == t_first]
-                rec.update(matched=True, first_detection_utc=t_first,
-                           sat_lead_hours=(inc.at[i, "discovery_utc"] - t_first).total_seconds() / 3600,
-                           frp_first=first["frp"].sum(), n_pixels_first=len(first),
-                           daynight_first=first["daynight"].iloc[0], n_detections=len(sub))
-        rows.append(rec)
-    return pd.DataFrame(rows)

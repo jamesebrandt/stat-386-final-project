@@ -1,69 +1,53 @@
 ---
 title: "Package Tutorial"
-subtitle: "Installing firelink and linking satellite fire detections to wildfire records"
+subtitle: "Build Utah wildfire tables with firelink"
 ---
 
-<!-- Outline: When filling in this tutorial, convert the code snippets below to executable
-     `{python}` chunks and verify that `quarto render` runs cleanly from a fresh environment. -->
+**TL;DR:** Install `firelink`, build tables from its bundled FIRMS archive and current WFIGS sources, and use the returned DataFrames.
 
-## Goal
+## Install
 
-Walk through installing `firelink`, loading the Utah 2015–2024 wildfire and satellite detection tables, building satellite fires from individual FIRMS pixels, matching them to WFIGS incident records, and summarizing detection rates by fire size.
-
-## 1. Environment Setup and Installation
-
-- Prerequisites: Python `>= 3.11` and `uv`
-- Clone the repository and install dependencies:
-  - `uv sync`
-- Optional: rebuild processed tables from raw/downloaded sources:
-  - `uv run firelink-build`
+Clone the repository and install its dependencies with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-# [TBD: final verified installation commands]
+git clone https://github.com/jamesebrandt/stat-386-final-project.git
+cd stat-386-final-project
+uv sync
 ```
 
-## 2. Import `firelink` and Load Data
+The FIRMS S-NPP JSON archive is bundled with the package. Building requests current WFIGS incident records and mapped fire perimeters, so it needs an internet connection. The returned incident and match tables reflect the source records available when you run it.
 
-- Import `firelink as fl`
-- Option A: Load pre-built tables via `fl.load_processed()`
-- Option B: Load and clean raw files directly with `fl.load_wfigs_json()`, `fl.clean_incidents()`, `fl.load_firms()`, and `fl.clean_detections()`
+You can also read the bundled archive directly with `fl.load_firms()`; the build does this internally before cleaning the detections.
 
-```python
-# [TBD: executable {python} chunk loading incidents and S-NPP detections]
+## Build tables in memory
+
+```{python}
+import firelink as fl
+
+tables = fl.build()
+incidents = tables["incidents"]
+detections = tables["detections"]
+satellite_fires = tables["sat_fires_snpp"]
+matches = tables["incident_matches"]
 ```
 
-## 3. Cluster Pixels into Satellite Fires
+`tables` is a dictionary of DataFrames, plus the downloaded perimeter GeoJSON under `"perimeters"`. The build does not save Parquet files unless you ask it to.
 
-- Filter detections to vegetation fires (`type == 0`)
-- Call `fl.build_satellite_fires(...)` to group nearby detections in space and time
-- Inspect the resulting `sat_fires` summary table (pixel count, max FRP, first/last detection UTC)
-
-```python
-# [TBD: executable {python} chunk running build_satellite_fires]
+```{python}
+incidents[["incident_id", "name", "final_acres", "year"]].head()
 ```
 
-## 4. Match Satellite Fires to Incident Records
+## Explore detection rates
 
-- Load or pass perimeters (`fl.perimeters_by_incident(...)`)
-- Call `fl.match_fires_to_incidents(fires, detections, incidents, ...)`
-- Explain the `sat_lead_hours` sign convention (`discovery_utc - first_sat_utc`; positive = satellite detected first)
+Join incident-level outcomes to incident attributes, then calculate the share matched by final-size category:
 
-```python
-# [TBD: executable {python} chunk matching satellite fires to WFIGS incidents]
+```{python}
+by_size = incidents.merge(matches, on="incident_id")
+fl.rate_table(by_size, "size_class")
 ```
 
-## 5. Summarize Detection Rates and Lead Times
+The rate table includes counts, the matched share, and a Wilson 95% interval. `final_acres` is the final reported size, not the size when the fire was first reported.
 
-- Compute detection rates by `size_class` using `fl.rate_table(...)` (with Wilson confidence intervals)
-- Compute lead-time summaries using `fl.lead_time_table(...)`
-- Render a quick summary table or plot of detection rate by final fire size
+## Saving results
 
-```python
-# [TBD: executable {python} chunk computing and displaying summary table/figure]
-```
-
-## Next Steps
-
-- Compare S-NPP-only vs. all-satellite (`sat_fires_multi`) or `fl.point_match(...)`
-- Explore individual matched and unmatched fires in the [Streamlit App](https://firelink.streamlit.app/)
-- Browse all functions in the [Package Reference](reference.qmd)
+The tables are pandas DataFrames. If you want to keep one, you can save it using any method or format that fits your workflow.

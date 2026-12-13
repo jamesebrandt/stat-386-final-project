@@ -1,4 +1,9 @@
-"""Tests for firelink on small synthetic data (no downloads needed)."""
+"""Tests for firelink's analysis functions and the new build workflow.
+
+Source requests are mocked in build tests so the suite never needs the network.
+"""
+
+import importlib
 
 import numpy as np
 import pandas as pd
@@ -28,6 +33,36 @@ def make_incidents(rows):
     df["discovery_utc"] = T0 + pd.to_timedelta(df["h"], unit="h")
     df["active_end_utc"] = df["discovery_utc"] + pd.to_timedelta(df["days"], unit="D")
     return df.drop(columns=["h", "days"])
+
+
+def raw_firms():
+    return pd.DataFrame({
+        "latitude": [40.0], "longitude": [-111.0], "acq_date": ["2020-07-01"],
+        "acq_time": ["1900"], "satellite": ["N"], "confidence": ["h"], "frp": [5.0],
+        "bright_ti4": [330.0], "scan": [0.4], "track": [0.4], "daynight": ["D"], "type": [0],
+    })
+
+
+def raw_wfigs():
+    return pd.DataFrame({
+        "IrwinID": ["INC-1"], "UniqueFireIdentifier": ["2020-UT-1"], "IncidentName": ["Test Fire"],
+        "IncidentTypeCategory": ["WF"], "FireDiscoveryDateTime": ["2020-07-01T20:00:00Z"],
+        "ContainmentDateTime": ["2020-07-02T20:00:00Z"], "FireOutDateTime": [None],
+        "IncidentSize": [10.0], "DiscoveryAcres": [0.1], "FireCause": ["Unknown"],
+        "POOLandownerKind": ["Private"], "POOLandownerCategory": ["Private"],
+        "POOProtectingAgency": ["UT-UTDIF"], "POOCounty": ["Test"],
+        "geometry_latitude": [40.0], "geometry_longitude": [-111.0],
+    })
+
+
+def mock_build_sources(monkeypatch):
+    build_module = importlib.import_module("firelink.build")
+
+    monkeypatch.setattr(build_module.acquire, "fetch_wfigs_incidents", lambda **kwargs: raw_wfigs())
+    monkeypatch.setattr(build_module.acquire, "fetch_perimeters", lambda **kwargs: {
+        "type": "FeatureCollection", "features": [], "metadata": {"source": "test"}
+    })
+    monkeypatch.setattr(build_module.clean, "load_firms", lambda: raw_firms())
 
 
 def test_haversine_one_degree_latitude():
@@ -72,14 +107,14 @@ def test_summary_counts_and_first_pass_frp():
     det = make_detections([
         (40.000, -111.000, 0, 5, "S-NPP"),
         (40.003, -111.000, 0, 7, "S-NPP"),
-        (40.006, -111.000, 12, 50, "NOAA-20"),
+        (40.006, -111.000, 12, 50, "S-NPP"),
     ])
     det, fires = fl.build_satellite_fires(det)
     f = fires.iloc[0]
     assert len(fires) == 1
     assert f["n_detections"] == 3 and f["n_overpasses"] == 2
     assert f["frp_first"] == pytest.approx(12) and f["frp_max"] == 50
-    assert f["satellites"] == "NOAA-20+S-NPP" and f["first_satellite"] == "S-NPP"
+    assert f["satellites"] == "S-NPP" and f["first_satellite"] == "S-NPP"
 
 
 def test_sign_convention_positive_means_satellite_first():
@@ -89,8 +124,6 @@ def test_sign_convention_positive_means_satellite_first():
     det, fires = fl.build_satellite_fires(det)
     _, summary = fl.match_fires_to_incidents(fires, det, inc)
     assert summary.loc[0, "sat_lead_hours"] == pytest.approx(5)
-    pm = fl.point_match(inc, det)
-    assert pm.loc[0, "sat_lead_hours"] == pytest.approx(5)
 
 
 def test_big_fire_matches_beyond_2km_but_small_fire_does_not():
@@ -101,7 +134,6 @@ def test_big_fire_matches_beyond_2km_but_small_fire_does_not():
     det, fires = fl.build_satellite_fires(det)
     assert fl.match_fires_to_incidents(fires, det, big)[1].loc[0, "matched"]
     assert not fl.match_fires_to_incidents(fires, det, small)[1].loc[0, "matched"]
-    assert not fl.point_match(big, det).loc[0, "matched"]
 
 
 def test_late_fragment_of_long_fire_is_kept():
@@ -152,22 +184,53 @@ def test_recurring_hotspots_flags_repeat_location():
     assert mask.iloc[:-1].all() and not mask.iloc[-1]
 
 
-def test_clean_detections_handles_viirs_and_modis():
+def test_clean_detections_keeps_s_npp_viirs():
     viirs = pd.DataFrame({"latitude": [40.0], "longitude": [-111.0], "acq_date": ["2020-07-01"],
                           "acq_time": ["930"], "satellite": ["N"], "confidence": ["h"], "frp": [3.0],
                           "bright_ti4": [330.0], "scan": [0.4], "track": [0.4], "daynight": ["N"], "type": [0]})
-    modis = pd.DataFrame({"latitude": [40.0], "longitude": [-111.0], "acq_date": ["2020-07-01"],
-                          "acq_time": ["2045"], "satellite": ["Aqua"], "confidence": [55], "frp": [20.0],
-                          "brightness": [320.0], "scan": [1.0], "track": [1.0], "daynight": ["D"], "type": [0]})
-    v, m = fl.clean_detections(viirs), fl.clean_detections(modis)
-    assert v.loc[0, "satellite"] == "S-NPP" and v.loc[0, "confidence_class"] == "high"
-    assert v.loc[0, "acq_utc"] == pd.Timestamp("2020-07-01 09:30", tz="UTC")
-    assert m.loc[0, "instrument"] == "MODIS" and m.loc[0, "confidence_class"] == "nominal"
+    cleaned = fl.clean_detections(viirs)
+    assert cleaned.loc[0, "satellite"] == "S-NPP" and cleaned.loc[0, "instrument"] == "VIIRS"
+    assert cleaned.loc[0, "confidence_class"] == "high"
+    assert cleaned.loc[0, "acq_utc"] == pd.Timestamp("2020-07-01 09:30", tz="UTC")
 
 
-def test_count_overpasses():
-    s = pd.Series([pd.Timestamp("2020-07-01 15:00", tz="America/Denver").tz_convert("UTC")])
-    e1 = pd.Series([pd.Timestamp("2020-07-01 23:00", tz="America/Denver").tz_convert("UTC")])
-    e2 = pd.Series([pd.Timestamp("2020-07-02 15:00", tz="America/Denver").tz_convert("UTC")])
-    assert fl.count_overpasses(s, e1).iloc[0] == 0      # 3 pm to 11 pm: between passes
-    assert fl.count_overpasses(s, e2).iloc[0] == 2      # 3:20 am and 2:20 pm next day
+def test_load_firms_reads_bundled_archive():
+    raw = fl.load_firms()
+    assert len(raw) > 50_000
+    assert {"latitude", "longitude", "acq_date", "acq_time"}.issubset(raw.columns)
+
+
+def test_load_firms_reads_user_json(tmp_path):
+    path = tmp_path / "firms.json"
+    path.write_text(raw_firms().to_json(orient="records"), encoding="utf-8")
+    loaded = fl.load_firms(path)
+    assert len(loaded) == 1 and loaded.loc[0, "latitude"] == pytest.approx(40.0)
+
+
+def test_build_returns_tables_without_saving_by_default(monkeypatch, tmp_path):
+    mock_build_sources(monkeypatch)
+    monkeypatch.chdir(tmp_path)
+
+    tables = fl.build()
+
+    assert set(tables) == {
+        "incidents", "detections", "sat_fires_snpp", "incident_matches",
+        "links_snpp", "hotspot_cells", "perimeters",
+    }
+    assert isinstance(tables["incidents"], pd.DataFrame)
+    assert tables["incident_matches"].loc[0, "matched"]
+    assert tables["incident_matches"].loc[0, "sat_lead_hours"] == pytest.approx(1.0)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_build_saves_only_when_output_dir_is_requested(monkeypatch, tmp_path):
+    mock_build_sources(monkeypatch)
+    out = tmp_path / "my-results"
+
+    tables = fl.build(output_dir=out)
+    loaded = fl.load_processed(out)
+
+    assert (out / "incidents.parquet").exists()
+    assert (out / "perimeters_ut.geojson").exists()
+    assert len(loaded["incidents"]) == len(tables["incidents"]) == 1
+    assert loaded["perimeters"]["type"] == "FeatureCollection"

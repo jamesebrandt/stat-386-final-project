@@ -77,52 +77,20 @@ def recurring_hotspots(
 def label_satellite_fires(
     fires: pd.DataFrame,
     wildfire_links: pd.DataFrame,
-    rx_links: pd.DataFrame | None = None,
     recurring_fire_ids=None,
     id_col: str = "sat_fire_id",
 ) -> pd.Series:
     """Give each satellite fire one label, checked in this order:
 
     1. ``"wildfire record"`` - assigned to a WFIGS wildfire;
-    2. ``"prescribed burn record"`` - assigned to a WFIGS prescribed fire (if ``rx_links`` given);
-    3. ``"recurring hot spot"`` - most pixels sit in a recurring cell (likely industry/flare);
-    4. ``"single pixel"`` - one detection, nothing matched;
-    5. ``"unmatched"`` - everything else.
+    2. ``"recurring hot spot"`` - most pixels sit in a recurring cell (likely industry/flare);
+    3. ``"single pixel"`` - one detection, nothing matched;
+    4. ``"unmatched"`` - everything else.
     """
     lab = pd.Series("unmatched", index=fires[id_col].values, name="label", dtype=object)
     lab[fires["n_detections"].values == 1] = "single pixel"
     if recurring_fire_ids is not None:
         lab[lab.index.isin(list(recurring_fire_ids))] = "recurring hot spot"
-    if rx_links is not None and len(rx_links):
-        lab[lab.index.isin(rx_links.loc[rx_links["assigned"], id_col])] = "prescribed burn record"
     if len(wildfire_links):
         lab[lab.index.isin(wildfire_links.loc[wildfire_links["assigned"], id_col])] = "wildfire record"
     return lab
-
-
-def overpass_local_hours(detections: pd.DataFrame) -> pd.DataFrame:
-    """Typical local overpass hours for each satellite (median of day and night passes)."""
-    d = detections.assign(_dn=np.where(detections["daynight"].eq("D"), "day", "night"))
-    return d.groupby(["satellite", "_dn"])["acq_local_hour"].median().unstack()
-
-
-def count_overpasses(start_utc: pd.Series, end_utc: pd.Series, local_hours=(3.3, 14.35),
-                     tz: str = "America/Denver") -> pd.Series:
-    """How many nominal overpasses fall between ``start_utc`` and ``end_utc`` for each row.
-
-    ``local_hours`` are the satellite's typical local crossing times (S-NPP over Utah: about
-    3:20 am and 2:20 pm; see :func:`overpass_local_hours`). Real passes drift by about an hour
-    over the orbit cycle, so treat a count of 0 as "probably contained before the satellite came by".
-    Missing end times give NaN.
-    """
-    out = []
-    for s, e in zip(start_utc, end_utc):
-        if pd.isna(s) or pd.isna(e) or e < s:
-            out.append(np.nan)
-            continue
-        # naive local clock times avoid daylight-saving edge cases
-        s_loc, e_loc = s.tz_convert(tz).tz_localize(None), e.tz_convert(tz).tz_localize(None)
-        days = pd.date_range(s_loc.normalize() - pd.Timedelta(days=1), e_loc.normalize(), freq="D")
-        times = [day + pd.Timedelta(hours=h) for day in days for h in local_hours]
-        out.append(sum(s_loc <= t <= e_loc for t in times))
-    return pd.Series(out, index=getattr(start_utc, "index", None), dtype=float)

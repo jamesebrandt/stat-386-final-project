@@ -8,7 +8,7 @@ Run from the repository root:
 Hosted on Streamlit Community Cloud with entrypoint ``app/streamlit_app.py``; it installs
 ``app/requirements.txt`` and imports firelink from ``src/``.
 
-Reads the processed tables in data/processed/ (built by `uv run firelink-build`) and uses the
+Reads the project's committed processed tables in data/processed/ and uses the
 firelink package for every summary it shows.
 """
 
@@ -33,14 +33,8 @@ DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "processed"
 COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 GRAY = "#b5b5b5"
 
-SCENARIOS = {
-    "Satellite-first join · S-NPP (default)": ("snpp", "snpp"),
-    "Satellite-first join · all satellites (S-NPP, NOAA-20, MODIS)": ("multi", "multi"),
-    "Group's first point join · S-NPP": ("point_2km_snpp", "snpp"),
-}
 LABELS = {
     "wildfire record": "Wildfire record",
-    "prescribed burn record": "Prescribed-burn record",
     "recurring hot spot": "Recurring hot spot (flare/industry?)",
     "single pixel": "Single pixel, unmatched",
     "unmatched": "Other unmatched",
@@ -82,15 +76,13 @@ def rate_chart(table: pd.DataFrame, x: str, title: str, sort=None) -> alt.Chart:
 
 # --------------------------------------------------------------------------- sidebar
 if not DATA_DIR.exists():
-    st.error("No processed data found. From the repository root run `uv run firelink-build`.")
+    st.error("No processed data found. Build from the repository root with `uv run firelink-build --output-dir data/processed`.")
     st.stop()
 d = load()
 wf, det, matches = d["wf"], d["detections"], d["incident_matches"]
 
 st.sidebar.title("Filters")
-scenario_label = st.sidebar.radio("Join method", list(SCENARIOS), index=0,
-                                  help="How satellite detections are matched to fire records. See 'Data & method'.")
-scenario, sat_set = SCENARIOS[scenario_label]
+scenario = "snpp"
 years = st.sidebar.slider("Years", 2015, 2024, (2015, 2024))
 SIZE_OPTS = fl.SIZE_LABELS + ["Size missing"]
 sizes = st.sidebar.multiselect("Final fire size", SIZE_OPTS, default=SIZE_OPTS)
@@ -98,17 +90,17 @@ causes = sorted(wf["cause"].fillna("Missing").unique())
 cause_sel = st.sidebar.multiselect("Cause", causes, default=causes)
 owners = sorted(wf["landowner_kind"].fillna("Missing").unique())
 owner_sel = st.sidebar.multiselect("Landowner at origin", owners, default=owners)
-st.sidebar.caption("Source: NIFC WFIGS incident records, NASA FIRMS active-fire detections, NIFC fire "
-                   "perimeters, NASA POWER weather. Utah, 2015–2024.")
+st.sidebar.caption("Source: NIFC WFIGS incident records, NASA FIRMS active-fire detections, and NIFC fire "
+                   "perimeters. Utah, 2015–2024.")
 
 f = wf[wf["year"].between(*years) & wf["size_class"].astype(object).fillna("Size missing").isin(sizes)
        & wf["cause"].fillna("Missing").isin(cause_sel) & wf["landowner_kind"].fillna("Missing").isin(owner_sel)]
 f = f.merge(matches[matches["scenario"] == scenario], on="incident_id", how="left")
 f["matched"] = f["matched"].fillna(False).astype(bool)
-fires = d["sat_fires_snpp"] if sat_set == "snpp" else d["sat_fires_multi"]
+fires = d["sat_fires_snpp"]
 fires = fires[fires["year"].between(*years)]
-links = d["links_snpp"] if sat_set == "snpp" else d["links_multi"]
-fire_col = "sat_fire_snpp" if sat_set == "snpp" else "sat_fire_multi"
+links = d["links_snpp"]
+fire_col = "sat_fire_snpp"
 
 st.title("Which Utah wildfires do satellites see, and how early?")
 st.caption("A STAT 386 project draft. Satellite fire detections (NASA FIRMS) matched to official fire records "
@@ -120,7 +112,7 @@ if f.empty:
     st.stop()
 
 tabs = st.tabs(["Overview", "Who gets seen", "Lead time", "Map", "Fire explorer", "Outliers & flares",
-                "Satellites", "Data & method"])
+                "S-NPP coverage", "Data & method"])
 
 # --------------------------------------------------------------------------- overview
 with tabs[0]:
@@ -134,16 +126,16 @@ with tabs[0]:
                 help="Share of seen fires whose first detection came before the official discovery time.")
     st.markdown(
         """
-**What this shows.** NASA's polar-orbiting satellites pass over Utah about twice a day each and flag pixels
-(375 m for VIIRS, 1 km for MODIS) that are hotter than their surroundings. We group those pixels into
+**What this shows.** NASA's S-NPP VIIRS satellite passes over Utah about twice a day and flags pixels
+(375 m at nadir) that are hotter than their surroundings. We group those pixels into
 *satellite fires* and match each one to the official record it most likely belongs to.
 
 - **Size decides almost everything.** Two-thirds of Utah's records end at a quarter acre or less; the satellites
   see about 1% of those, but most fires over 1,000 acres.
 - **Satellites rarely beat people.** Most fires are reported in the afternoon, between overpasses, so the
   satellite usually sees them hours later. It is first for about 1 in 5 of the fires it sees, more often for small ones.
-- **Much of what satellites see is not a wildfire record**: prescribed and farm burns, gas flares and
-  industrial heat. See *Outliers & flares*.
+- **Some satellite fires do not match a wildfire record**: recurring hot spots, single pixels, and other
+  unmatched detections. See *Outliers & flares*.
 
 Use the sidebar to switch join method or narrow the fires; every tab updates.
 """
@@ -203,7 +195,7 @@ with tabs[2]:
                  + base.mark_circle(size=90, color=COLORS[0], opacity=1).encode(
                      y="median:Q", tooltip=["hour", alt.Tooltip("median:Q", format=".1f"), "n"]) + zero.encode(y="x:Q"))
         st.altair_chart(chart.properties(height=260), width="stretch")
-        st.caption("S-NPP and NOAA-20 cross Utah around 2:20 pm and 3:20 am local time. Fires reported in the "
+        st.caption("S-NPP crosses Utah around 2:20 pm and 3:20 am local time. Fires reported in the "
                    "late afternoon wait for the night pass; satellite-first cases are mostly morning reports.")
 
 # --------------------------------------------------------------------------- map
@@ -260,7 +252,7 @@ with tabs[4]:
         st.caption(f"Discovered {rec['discovery_utc']:%Y-%m-%d %H:%M} UTC · cause: {rec['cause']} · matched "
                    f"{'inside its mapped perimeter' if rec.get('via') == 'perimeter' else 'by search radius'}.")
         if px.empty:
-            st.info("This record was matched by the point join only; switch to a satellite-first join to see its pixels.")
+            st.info("No satellite detections are available for this matched record.")
         else:
             px["color"] = [rgb(COLORS[0] if p == 1 else COLORS[1]) for p in px["piece"]]
             px["label"] = "Satellite fire " + px["piece"].astype(int).astype(str) + " · " + px["satellite"] + " · " + \
@@ -297,10 +289,7 @@ with tabs[4]:
 # --------------------------------------------------------------------------- outliers
 with tabs[5]:
     st.subheader("What satellites see that is not a wildfire record")
-    use_rx = sat_set == "snpp" and st.toggle("Also match to prescribed-burn records", value=False,
-                                              help="Our main analysis uses wildfire records only.")
-    lab_col = "label_with_rx" if use_rx else "label"
-    vc = fires[lab_col].map(LABELS).value_counts().rename_axis("label").reset_index(name="satellite fires")
+    vc = fires["label"].map(LABELS).value_counts().rename_axis("label").reset_index(name="satellite fires")
     vc["order"] = vc["label"].map({v: i for i, v in enumerate(LABELS.values())})
     lab_sort = [v for v in LABELS.values() if v in set(vc["label"])]
     bar = alt.Chart(vc).mark_bar(cornerRadiusEnd=4, height=22).encode(
@@ -328,44 +317,22 @@ with tabs[5]:
     st.caption("Blue: recurring cells we found (size = days with detections). Orange: pixels NASA FIRMS already flags as "
                "static land sources or offshore (Great Salt Lake).")
 
-# --------------------------------------------------------------------------- satellites
+# --------------------------------------------------------------------------- satellite source
 with tabs[6]:
-    st.subheader("What the newer satellites add (2018–2024)")
-    recent = f[f["year"] >= 2018]
-    if recent.empty:
-        st.info("Pick years from 2018 on to compare satellites (NOAA-20 starts in 2018).")
-    else:
-        rows = []
-        for name, scen in (("S-NPP only", "snpp"), ("S-NPP + NOAA-20 + MODIS", "multi")):
-            sub = recent[["incident_id", "size_class"]].merge(matches[matches["scenario"] == scen], on="incident_id")
-            t = fl.rate_table(sub, "size_class").reset_index()
-            t["set"] = name
-            rows.append(t)
-        t = pd.concat(rows)
-        t["pct"], t["lo_pct"], t["hi_pct"] = t["rate"] * 100, t["lo"] * 100, t["hi"] * 100
-        t["size_class"] = t["size_class"].astype(str)
-        enc = dict(x=alt.X("size_class:N", sort=fl.SIZE_LABELS, title="Final size", axis=alt.Axis(labelAngle=0)),
-                   xOffset=alt.XOffset("set:N"),
-                   color=alt.Color("set:N", scale=alt.Scale(range=COLORS[:2]), title=None, legend=alt.Legend(orient="top")))
-        ch = (alt.Chart(t).mark_rule(strokeWidth=2, opacity=0.5).encode(y="lo_pct:Q", y2="hi_pct:Q", **enc)
-              + alt.Chart(t).mark_circle(size=100, opacity=1).encode(
-                  y=alt.Y("pct:Q", title="Share seen (%)", scale=alt.Scale(domain=[0, 100])),
-                  tooltip=["set", "size_class", "n", "k", alt.Tooltip("pct:Q", format=".1f")], **enc))
-        st.altair_chart(ch.properties(height=300), width="stretch")
-        hrs = det.groupby(["satellite", "daynight"])["acq_local_hour"].median().unstack().round(2)
-        hrs = hrs.map(lambda h: f"{int(h)}:{int(round(h % 1 * 60)):02d}")
-        hrs.columns = ["Day pass (local)", "Night pass (local)"]
-        st.markdown("**Typical overpass times over Utah** (median detection time):")
-        st.dataframe(hrs)
-        st.caption("NOAA-20 carries the same VIIRS sensor as S-NPP about 50 minutes apart; MODIS (Terra, Aqua) has coarser "
-                   "1 km pixels but Terra looks at different hours. NOAA-21 is not yet in FIRMS' yearly files.")
+    st.subheader("S-NPP coverage")
+    hrs = det.groupby("daynight")["acq_local_hour"].median().round(2)
+    hrs.index = hrs.index.map({"D": "Day pass", "N": "Night pass"})
+    hrs.name = "Median local detection hour"
+    st.dataframe(hrs)
+    st.caption("The analysis uses the original S-NPP VIIRS archive AJ obtained from NASA FIRMS. The satellite typically "
+               "crosses Utah near 2:20 pm and 3:20 am local time.")
 
 # --------------------------------------------------------------------------- data & method
 with tabs[7]:
     st.subheader("How the join works")
     st.markdown(
         """
-1. **Satellite fires.** Fire pixels within 1.5 km (2 km when MODIS is included) and 72 hours of each other are
+1. **Satellite fires.** S-NPP fire pixels within 1.5 km and 72 hours of each other are
    chained into one satellite fire. Only pixels FIRMS labels as presumed vegetation fire (type 0) are used.
 2. **Candidates.** A satellite fire is a candidate for a record if one of its pixels is inside the record's mapped
    perimeter (+1 km), or within a search radius of the reported origin: 2 km, or twice the radius of a circle the size
@@ -373,9 +340,6 @@ with tabs[7]:
    the fire was declared out.
 3. **Assignment.** Each satellite fire goes to the candidate record discovered closest in time to its first pixel. A
    long fire can collect several satellite fires.
-4. **The group's first join** (for comparison): any S-NPP pixel (nominal or high confidence) within 2 km of the origin,
-   from 48 h before to 72 h after discovery.
-
 **Limits.** WFIGS only covers agencies that report to it; origins can be off; fire-out times are often recorded late;
 records with no perimeter rely on the search radius, which can sweep in nearby hot spots for very large fires.
 """

@@ -34,5 +34,5 @@ subtitle: "Linking NASA FIRMS active-fire detections to official NIFC WFIGS wild
 <!-- Outline: Briefly explain how the pieces connect (acquire/clean/match package -> processed parquet tables -> Streamlit app & Quarto report). -->
 
 - `firelink` Python package (`src/firelink/`)
-- Processed dataset (`data/processed/`) rebuilt via `uv run firelink-build`
+- Processed dataset (`data/processed/`) rebuilt via `uv run firelink-build --output-dir data/processed`
 - Hosted explorer (`app/streamlit_app.py`)
