@@ -19,7 +19,6 @@ Keep those notes short. Do not paste whole chats, passwords, or tokens.
 ## Pull requests and merging
 
 - Never push to `main`. Use a branch and a pull request for every change.
-- **User preference:** AI assistants should not create pull requests; AJ will handle PR creation.
 - Anyone can merge, no review needed. An AI may merge its own pull request when everything below is true. Use a merge commit, not squash or rebase.
 - Before merging:
   - the pull request says what changed and why
