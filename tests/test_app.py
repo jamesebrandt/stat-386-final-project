@@ -5,12 +5,17 @@ Skipped when Streamlit isn't installed (install it with `uv sync --extra app`).
 
 from pathlib import Path
 
+import pandas as pd
 import pytest
+
+import firelink as fl
 
 pytest.importorskip("streamlit")
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
-APP = Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py"
+ROOT = Path(__file__).resolve().parents[1]
+APP = ROOT / "app" / "streamlit_app.py"
+DATA = ROOT / "data" / "processed"
 TABS = ["The short answer", "When it helps", "Explore a fire", "About the data"]
 
 
@@ -38,6 +43,32 @@ def test_no_sizes_shows_widen_message():
     at = run_app(sizes=[])
     assert not at.exception
     assert any("Widen" in i.value for i in at.info)
+
+
+def metric(at: AppTest, label: str) -> str:
+    return next(m.value for m in at.metric if m.label == label)
+
+
+def wildfire_records(year: int) -> pd.DataFrame:
+    """Wildfire records for one year joined to their S-NPP match, straight from the processed tables."""
+    d = fl.load_processed(DATA)
+    wf = d["incidents"].query("type_category == 'WF' and year == @year")
+    return wf.merge(d["incident_matches"].query("scenario == 'snpp'"), on="incident_id", how="left")
+
+
+def test_short_answer_counts_match_data():
+    at = run_app()
+    assert metric(at, "Wildfire records") == "11,419"
+    assert metric(at, "Seen before the official report").startswith("109 ")
+
+    at = run_app(years=(2015, 2015))
+    j = wildfire_records(2015)
+    first = int((j["matched"].fillna(False).astype(bool) & (j["sat_lead_hours"] > 0)).sum())
+    assert metric(at, "Seen before the official report").split()[0] == f"{first:,}"
+    tiny = j[j["size_class"].astype(str) == "≤0.25 ac"]
+    tiny_pct = 100 * tiny["matched"].fillna(False).astype(bool).mean()
+    takeaway = " ".join(m.value for m in at.tabs[0].markdown)
+    assert f"{tiny_pct:.1f}%" in takeaway  # the prose numbers follow the filters
 
 
 @pytest.mark.parametrize(

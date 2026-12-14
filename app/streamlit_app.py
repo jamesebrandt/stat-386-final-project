@@ -81,6 +81,36 @@ def rate_chart(table: pd.DataFrame, x: str, title: str, sort=None) -> alt.Chart:
     return (rules + line + dots).properties(height=300, title=title)
 
 
+def clock(hour: float) -> str:
+    """Local decimal hour as a clock time, e.g. 3.28 -> '3:17 am'."""
+    h, m = int(hour), int(round((hour % 1) * 60))
+    return f"{(h - 1) % 12 + 1}:{m:02d} {'am' if h < 12 else 'pm'}"
+
+
+def size_mix_chart(f: pd.DataFrame) -> alt.Chart | None:
+    """One stacked bar per final-size class: seen by the satellite vs not seen, labeled with count and % seen."""
+    g = f[f["size_class"].notna()].groupby("size_class", observed=True)["matched"].agg(n="size", seen="sum")
+    if g.empty:
+        return None
+    g = g.reset_index().assign(size_class=lambda x: x["size_class"].astype(str), not_seen=lambda x: x["n"] - x["seen"],
+                               pct=lambda x: 100 * x["seen"] / x["n"])
+    g["label"] = g.apply(lambda r: f"{r['n']:,} · {r['pct']:.1f}% seen", axis=1)
+    long = g.melt(id_vars=["size_class", "n", "pct"], value_vars=["seen", "not_seen"], var_name="status", value_name="fires")
+    long["status"] = long["status"].map({"seen": "Seen by the satellite", "not_seen": "Not seen"})
+    order = [s for s in fl.SIZE_LABELS if s in set(g["size_class"])]
+    y = alt.Y("size_class:N", sort=order, title=None, axis=alt.Axis(labelLimit=200))
+    bars = alt.Chart(long).mark_bar(cornerRadius=3, height=18, stroke="#fffaf5", strokeWidth=2).encode(
+        y=y, x=alt.X("fires:Q", title="Wildfire records", scale=alt.Scale(domain=[0, g["n"].max() * 1.4])),
+        color=alt.Color("status:N", scale=alt.Scale(domain=["Seen by the satellite", "Not seen"], range=[SAT, UNSEEN]),
+                        legend=alt.Legend(orient="top", title=None)),
+        order=alt.Order("status:N", sort="descending"),
+        tooltip=[alt.Tooltip("size_class:N", title="Final size"), alt.Tooltip("status:N", title=" "),
+                 alt.Tooltip("fires:Q", title="Records", format=","), alt.Tooltip("pct:Q", title="% seen", format=".1f")])
+    labels = alt.Chart(g).mark_text(align="left", dx=6, color="#2a211b").encode(y=y, x="n:Q", text="label:N")
+    return (bars + labels).properties(height=40 * len(g) + 20,
+                                      title="Most records are tiny, and the satellite misses them")
+
+
 # --------------------------------------------------------------------------- sidebar
 if not DATA_DIR.exists():
     st.error("No processed data found. Build from the repository root with `uv run firelink-build --output-dir data/processed`.")
@@ -99,6 +129,8 @@ st.sidebar.caption("Source: NIFC WFIGS incident records, NASA FIRMS active-fire 
 f = wf[wf["year"].between(*years) & wf["size_class"].astype(object).fillna("Size missing").isin(sizes)]
 f = f.merge(matches[matches["scenario"] == scenario], on="incident_id", how="left")
 f["matched"] = f["matched"].fillna(False).astype(bool)
+f["first"] = f["matched"] & (f["sat_lead_hours"] > 0)  # the satellite saw it before the official report
+PASS_HOURS = det.groupby("daynight")["acq_local_hour"].median()  # describes the satellite, so not filtered
 fires = d["sat_fires_snpp"]
 fires = fires[fires["year"].between(*years)]
 links = d["links_snpp"]
@@ -115,34 +147,48 @@ if f.empty:
 
 tabs = st.tabs(["The short answer", "When it helps", "Explore a fire", "About the data"])
 
-# --------------------------------------------------------------------------- overview
+# --------------------------------------------------------------------------- the short answer
 with tabs[0]:
-    seen = f[f["matched"]]
-    c = st.columns(4)
-    c[0].metric("Wildfire records", f"{len(f):,}")
-    c[1].metric("Seen by satellite", f"{f['matched'].mean():.1%}", help=f"{len(seen):,} records")
-    c[2].metric("Median lead (seen fires)", f"{seen['sat_lead_hours'].median():+.1f} h" if len(seen) else "–",
-                help="Negative: the satellite usually confirms a fire a few hours after people report it.")
-    c[3].metric("Satellite saw it first", f"{(seen['sat_lead_hours'] > 0).mean():.0%}" if len(seen) else "–",
-                help="Share of seen fires whose first detection came before the official discovery time.")
+    n, seen_n, first_n = len(f), int(f["matched"].sum()), int(f["first"].sum())
+    c = st.columns(3)
+    c[0].metric("Wildfire records", f"{n:,}")
+    c[1].metric("Ever seen by the satellite", f"{100 * seen_n / n:.1f}%", help=f"{seen_n:,} of {n:,} records")
+    c[2].metric("Seen before the official report", f"{first_n:,} (about 1 in {round(n / first_n):,})" if first_n else "0",
+                help="The satellite's first detection came before the official discovery time.")
+
+    share = f.groupby(f["size_class"].astype(str))["matched"].agg(["size", "mean"])
+    sees = []
+    if "1,000+ ac" in share.index:
+        sees.append(f"{100 * share.loc['1,000+ ac', 'mean']:.0f}% of fires that grow past 1,000 acres")
+    if "≤0.25 ac" in share.index:
+        sees.append(f"{100 * share.loc['≤0.25 ac', 'mean']:.1f}% of fires that end at a quarter acre or less "
+                    f"({share.loc['≤0.25 ac', 'size'] / n:.0%} of these records)")
+    early = f[f["matched"] & f["discovery_local_hour"].between(4, 8, inclusive="left")]
+    helps = (f"It sees {' but '.join(sees)}. " if sees else "") + (
+        f"For fires reported between 4 and 8 am it was first for {int(early['first'].sum())} of the {len(early)} it saw: "
+        f"its ~{clock(PASS_HOURS['N'])} pass catches fires that start overnight." if len(early) else "")
+    not_records = int((fires["label"] != "wildfire record").sum())
     st.markdown(
-        """
-**What this shows.** NASA's S-NPP VIIRS satellite passes over Utah about twice a day and flags pixels
-(375 m at nadir) that are hotter than their surroundings. We group those pixels into
-*satellite fires* and match each one to the official record it most likely belongs to.
-
-- **Size decides almost everything.** Two-thirds of Utah's records end at a quarter acre or less; the satellite
-  sees about 0.5% of those, but most fires over 1,000 acres.
-- **The satellite rarely beats people.** Most fires are reported in the afternoon, between overpasses, so the
-  satellite usually sees them hours later. It is first for about 1 in 5 of the fires it sees, more often for small ones.
-- **Some satellite fires do not match a wildfire record**: recurring hot spots, single pixels, and other
-  unmatched detections. See *About the data*.
-
-Use the sidebar to narrow the fires; every tab updates.
+        f"""
+- **The satellite almost never gets there first.** It saw {100 * seen_n / n:.1f}% of these {n:,} wildfire records at
+  all, and only {first_n:,} before the official report.
+- **It helps for big fires and overnight starts.** {helps or "Too few fires in this selection to say which ones."}
+- **It still shows things the records can't.** In these years it logged {len(fires):,} satellite fires, and
+  {not_records:,} of them match no wildfire record (recurring hot spots such as gas flares, and stray pixels).
+  *Explore a fire* follows one fire's life from space; *About the data* maps the hot spots.
 """
     )
-    if len(f) < 30:
-        st.warning(f"Only {len(f)} records match: rates below are very uncertain.")
+    chart = size_mix_chart(f)
+    if chart is None:
+        st.info("None of the selected records has a final size.")
+    else:
+        st.altair_chart(chart, width="stretch")
+    st.caption(f"NASA's S-NPP satellite passes over Utah about twice a day (around {clock(PASS_HOURS['D'])} and "
+               f"{clock(PASS_HOURS['N'])}) and flags 375 m pixels hotter than their surroundings. We group those pixels "
+               "into satellite fires and match each one to the official record it most likely belongs to. "
+               "Use the sidebar to narrow the records; every tab updates.")
+    if n < 30:
+        st.warning(f"Only {n} records match: rates are very uncertain.")
 
 # --------------------------------------------------------------------------- who gets seen
 with tabs[1]:
