@@ -68,7 +68,9 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
       redeploys on each merge to `main`).
 - [x] App made public (2026-12-14, James); loads signed out with current numbers. It sleeps when idle, so open
       it once shortly before grading.
-- [ ] App V2: simplify the tabs and improve the charts (James).
+- [x] App V2 (2026-12-14, James with Claude): four story tabs (The short answer · When it helps · Explore a fire ·
+      About the data), two sidebar filters, the "Ember" theme in `.streamlit/config.toml`, notebook charts redrawn in
+      Altair. Design: `records/decisions/2026-12-14-app-v2-design.md`.
 - [x] GitHub Pages turned on (2026-12-14): source `gh-pages` branch, `/ (root)`, at
       <https://jamesebrandt.github.io/stat-386-final-project/>. The branch still holds the Dec 11 outline build.
 - [ ] Technical report (Jeremy, branch `write-technical-report`): update counts to the Dec 13 rebuild, fill in
@@ -85,11 +87,12 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 | Path | What |
 |---|---|
 | `src/firelink/` | The package: bundled FIRMS JSON; `acquire` (WFIGS/perimeter requests), `clean`, `events` (satellite fires), `match`, `analyze`, `build` (in-memory pipeline, optional output folder), `data` (load saved tables), `plots`, `geo` |
-| `tests/` | `uv run pytest` (19 tests, including mocked build/save workflow tests) |
+| `tests/` | `uv run pytest` (30 tests: package and mocked build/save workflow tests, plus headless app tests in `tests/test_app.py`, skipped without the `app` extra) |
 | `data/README.md` | Data dictionary, sources, how to rebuild |
 | `data/raw/firms_snpp_utah_archive/` | FIRMS S-NPP archive for Utah (committed; same file the package bundles) |
 | `data/processed/` | Clean tables the notebook and app read (committed) |
 | `notebooks/02_satellite_fire_eda.ipynb` | EDA of the satellite-first join; figures in `notebooks/figures/` |
+| `.streamlit/config.toml` | The app's theme (cream page, navy = satellite, ember = fires and reports) |
 | `app/streamlit_app.py` | The app, live at <https://firelink.streamlit.app/>. Locally: `uv sync --extra app`, then `uv run streamlit run app/streamlit_app.py`; reads committed `data/processed/` tables |
 | `app/requirements.txt` | Dependencies Streamlit Community Cloud installs for the hosted app |
 | `website/` | Quarto site sources (`_quarto.yml`, `index`, `report`, `tutorial`, `reference`); rendered site goes to `gh-pages` |
