@@ -1,4 +1,4 @@
-"""Streamlit app: which Utah wildfires do satellites see, and how early?
+"""Streamlit app: which Utah wildfires does the satellite see, and how early?
 
 Run from the repository root:
 
@@ -9,7 +9,8 @@ Hosted on Streamlit Community Cloud with entrypoint ``app/streamlit_app.py``; it
 ``app/requirements.txt`` and imports firelink from ``src/``.
 
 Reads the project's committed processed tables in data/processed/ and uses the
-firelink package for every summary it shows.
+firelink package for every summary it shows. The page theme is in .streamlit/config.toml;
+the design is records/decisions/2026-12-14-app-v2-design.md.
 """
 
 from __future__ import annotations
@@ -32,6 +33,12 @@ except ModuleNotFoundError:  # hosted copy (e.g. Streamlit Community Cloud): use
 DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "processed"
 COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 GRAY = "#b5b5b5"
+# One meaning per color, on every chart (validated for colorblind separation on the cream page).
+SAT = "#1c5fa8"  # the satellite: seen fires, pass times, satellite-first
+SAT_LIGHT = "#7ba7dc"  # lighter satellite step: smaller size group, later pieces of a fire
+FIRE = "#e8590c"  # fires and people's reports
+UNSEEN = "#d8cec3"  # not seen / other
+HOTSPOT = "#8a4fbf"  # recurring non-wildfire hot spots
 
 LABELS = {
     "wildfire record": "Wildfire record",
@@ -40,7 +47,7 @@ LABELS = {
     "unmatched": "Other unmatched",
 }
 
-st.set_page_config(page_title="Which wildfires do satellites see?", page_icon="🛰️", layout="wide")
+st.set_page_config(page_title="Which wildfires does the satellite see?", page_icon="🛰️", layout="wide")
 
 
 # --------------------------------------------------------------------------- data
@@ -86,15 +93,10 @@ scenario = "snpp"
 years = st.sidebar.slider("Years", 2015, 2024, (2015, 2024))
 SIZE_OPTS = fl.SIZE_LABELS + ["Size missing"]
 sizes = st.sidebar.multiselect("Final fire size", SIZE_OPTS, default=SIZE_OPTS)
-causes = sorted(wf["cause"].fillna("Missing").unique())
-cause_sel = st.sidebar.multiselect("Cause", causes, default=causes)
-owners = sorted(wf["landowner_kind"].fillna("Missing").unique())
-owner_sel = st.sidebar.multiselect("Landowner at origin", owners, default=owners)
 st.sidebar.caption("Source: NIFC WFIGS incident records, NASA FIRMS active-fire detections, and NIFC fire "
                    "perimeters. Utah, 2015–2024.")
 
-f = wf[wf["year"].between(*years) & wf["size_class"].astype(object).fillna("Size missing").isin(sizes)
-       & wf["cause"].fillna("Missing").isin(cause_sel) & wf["landowner_kind"].fillna("Missing").isin(owner_sel)]
+f = wf[wf["year"].between(*years) & wf["size_class"].astype(object).fillna("Size missing").isin(sizes)]
 f = f.merge(matches[matches["scenario"] == scenario], on="incident_id", how="left")
 f["matched"] = f["matched"].fillna(False).astype(bool)
 fires = d["sat_fires_snpp"]
@@ -102,17 +104,16 @@ fires = fires[fires["year"].between(*years)]
 links = d["links_snpp"]
 fire_col = "sat_fire_snpp"
 
-st.title("Which Utah wildfires do satellites see, and how early?")
+st.title("Which Utah wildfires does the satellite see, and how early?")
 st.caption("A STAT 386 project. Satellite fire detections (NASA FIRMS) matched to official fire records "
            "(NIFC WFIGS). **Lead time = official discovery − first satellite detection**, so positive means the "
            "satellite saw the fire first.")
 
 if f.empty:
-    st.info("No fire records match these filters. Widen the years, sizes, causes or landowners in the sidebar.")
+    st.info("No fire records match these filters. Widen the years or sizes in the sidebar.")
     st.stop()
 
-tabs = st.tabs(["Overview", "Who gets seen", "Lead time", "Map", "Fire explorer", "Outliers & flares",
-                "S-NPP coverage", "Data & method"])
+tabs = st.tabs(["The short answer", "When it helps", "Explore a fire", "About the data"])
 
 # --------------------------------------------------------------------------- overview
 with tabs[0]:
@@ -135,7 +136,7 @@ with tabs[0]:
 - **The satellite rarely beats people.** Most fires are reported in the afternoon, between overpasses, so the
   satellite usually sees them hours later. It is first for about 1 in 5 of the fires it sees, more often for small ones.
 - **Some satellite fires do not match a wildfire record**: recurring hot spots, single pixels, and other
-  unmatched detections. See *Outliers & flares*.
+  unmatched detections. See *About the data*.
 
 Use the sidebar to narrow the fires; every tab updates.
 """
@@ -163,7 +164,7 @@ with tabs[1]:
             columns={"n": "fires", "k": "seen", "rate": "% seen", "lo": "95% low", "hi": "95% high"}))
 
 # --------------------------------------------------------------------------- lead time
-with tabs[2]:
+with tabs[1]:
     seen = f[f["matched"]].copy()
     if seen.empty:
         st.info("None of the selected fires were seen by a satellite.")
@@ -199,7 +200,7 @@ with tabs[2]:
                    "late afternoon wait for the night pass; satellite-first cases are mostly morning reports.")
 
 # --------------------------------------------------------------------------- map
-with tabs[3]:
+with tabs[2]:
     st.subheader("Fire records and satellite fires")
     show = st.multiselect("Layers", ["Wildfire records seen", "Wildfire records not seen", "Unmatched satellite fires"],
                           default=["Wildfire records seen", "Wildfire records not seen"])
@@ -227,7 +228,7 @@ with tabs[3]:
                    "wildfire record (hover for the likely explanation). Dot size grows with final fire size.")
 
 # --------------------------------------------------------------------------- fire explorer
-with tabs[4]:
+with tabs[2]:
     st.subheader("Explore one fire")
     pool = f[f["matched"]].sort_values("final_acres", ascending=False)
     if pool.empty:
@@ -287,7 +288,7 @@ with tabs[4]:
                        "Gray outline = mapped perimeter, black dot = reported origin.")
 
 # --------------------------------------------------------------------------- outliers
-with tabs[5]:
+with tabs[3]:
     st.subheader("What satellites see that is not a wildfire record")
     vc = fires["label"].map(LABELS).value_counts().rename_axis("label").reset_index(name="satellite fires")
     vc["order"] = vc["label"].map({v: i for i, v in enumerate(LABELS.values())})
@@ -317,18 +318,8 @@ with tabs[5]:
     st.caption("Blue: recurring cells we found (size = days with detections). Orange: pixels NASA FIRMS already flags as "
                "static land sources or offshore (Great Salt Lake).")
 
-# --------------------------------------------------------------------------- satellite source
-with tabs[6]:
-    st.subheader("S-NPP coverage")
-    hrs = det.groupby("daynight")["acq_local_hour"].median().round(2)
-    hrs.index = hrs.index.map({"D": "Day pass", "N": "Night pass"})
-    hrs.name = "Median local detection hour"
-    st.dataframe(hrs)
-    st.caption("The analysis uses the original S-NPP VIIRS archive AJ obtained from NASA FIRMS. The satellite typically "
-               "crosses Utah near 2:20 pm and 3:20 am local time.")
-
 # --------------------------------------------------------------------------- data & method
-with tabs[7]:
+with tabs[3]:
     st.subheader("How the join works")
     st.markdown(
         """
