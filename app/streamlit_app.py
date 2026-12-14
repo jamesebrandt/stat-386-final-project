@@ -105,7 +105,7 @@ def size_mix_chart(f: pd.DataFrame) -> alt.Chart | None:
         tooltip=[alt.Tooltip("size_class:N", title="Final size"), alt.Tooltip("status:N", title=" "),
                  alt.Tooltip("fires:Q", title="Records", format=","), alt.Tooltip("pct:Q", title="% seen", format=".1f")])
     labels = alt.Chart(g).mark_text(align="left", dx=6, color="#2a211b").encode(y=y, x="n:Q", text="label:N")
-    return (bars + labels).properties(height=40 * len(g) + 20,
+    return (bars + labels).properties(height=34 * len(g) + 110,  # Streamlit fits title, legend and axis inside this
                                       title="Most records are tiny, and the satellite misses them")
 
 
@@ -118,22 +118,23 @@ def report_window(hours: pd.Series) -> pd.Series:
 
 
 def hour_axis() -> alt.Axis:
-    return alt.Axis(values=[0, 6, 12, 18, 24], labelExpr="['12a','6a','12p','6p','12a'][datum.value / 6]")
+    return alt.Axis(values=[0, 6, 12, 18, 24], labelExpr="datum.value % 24 == 0 ? '12a' : datum.value == 6 ? '6a' : "
+                                                         "datum.value == 12 ? '12p' : '6p'")
 
 
 def reports_by_hour_chart(f: pd.DataFrame, passes: pd.Series) -> alt.Chart:
     """Wildfire records by local hour of discovery (fires), with the satellite's two passes as bands."""
     h = f["discovery_local_hour"].dropna().astype(int).value_counts().reindex(range(24), fill_value=0)
-    bars = pd.DataFrame({"start": h.index, "end": h.index + 1, "records": h.values})
+    bars = pd.DataFrame({"start": h.index, "end": h.index + 1, "records": h.values, "zero": 0})
     top = max(int(bars["records"].max()), 1) * 1.12
-    band = pd.DataFrame({"start": passes.values - 0.18, "end": passes.values + 0.18, "top": top,
+    band = pd.DataFrame({"start": passes.values - 0.18, "end": passes.values + 0.18, "bottom": 0, "top": top,
                          "label": [f"satellite pass ~{clock(x)}" for x in passes.values], "mid": passes.values})
     x = alt.X("start:Q", title="Local hour of official discovery", scale=alt.Scale(domain=[0, 24]), axis=hour_axis())
     b = alt.Chart(bars).mark_bar(color=FIRE, cornerRadiusTopLeft=2, cornerRadiusTopRight=2, stroke="#fffaf5",
                                  strokeWidth=1).encode(
-        x=x, x2="end:Q", y=alt.Y("records:Q", title="Wildfire records"),
+        x=x, x2="end:Q", y=alt.Y("records:Q", title="Wildfire records"), y2="zero:Q",  # x2 alone draws thin dashes
         tooltip=[alt.Tooltip("start:Q", title="Hour"), alt.Tooltip("records:Q", title="Records", format=",")])
-    r = alt.Chart(band).mark_rect(color=SAT, opacity=0.35).encode(x="start:Q", x2="end:Q", y=alt.datum(0), y2="top:Q")
+    r = alt.Chart(band).mark_rect(color=SAT, opacity=0.35).encode(x="start:Q", x2="end:Q", y="bottom:Q", y2="top:Q")
     t = alt.Chart(band).mark_text(color=SAT, dy=-6, fontSize=11).encode(x="mid:Q", y="top:Q", text="label:N")
     return (r + b + t).properties(height=260)
 
@@ -159,19 +160,19 @@ def lead_time_chart(seen: pd.DataFrame, clip: float = 72, step: float = 6) -> al
     lead = seen["sat_lead_hours"].dropna().clip(-clip, clip - 1e-6)
     start = (lead // step) * step
     h = start.value_counts().rename_axis("start").reset_index(name="fires")
-    h["end"] = h["start"] + step
+    h["end"], h["zero"] = h["start"] + step, 0
     h["side"] = np.where(h["start"] >= 0, "Satellite first", "People first")
     med = pd.DataFrame({"x": [seen["sat_lead_hours"].median()]})
     med["label"] = med["x"].map(lambda v: f"median {v:+.1f} h")
     bars = alt.Chart(h).mark_bar(cornerRadiusTopLeft=2, cornerRadiusTopRight=2, stroke="#fffaf5", strokeWidth=1).encode(
-        x=alt.X("start:Q", title="Lead time (hours; + = satellite first)", scale=alt.Scale(domain=[-clip, clip])),
-        x2="end:Q", y=alt.Y("fires:Q", title="Seen fires"),
+        x=alt.X("start:Q", title="Lead time (hours; + = satellite first)", scale=alt.Scale(domain=[-clip, clip], nice=False)),
+        x2="end:Q", y=alt.Y("fires:Q", title="Seen fires"), y2="zero:Q",
         color=alt.Color("side:N", scale=alt.Scale(domain=["Satellite first", "People first"], range=[SAT, FIRE]),
                         legend=alt.Legend(orient="top", title=None)),
         tooltip=[alt.Tooltip("start:Q", title="From (h)"), alt.Tooltip("end:Q", title="To (h)"), "fires:Q"])
     rule = alt.Chart(med).mark_rule(color="#2a211b", strokeDash=[4, 3]).encode(x="x:Q")
-    label = alt.Chart(med).mark_text(align="left", dx=4, dy=-110, color="#2a211b").encode(x="x:Q", text="label:N")
-    return (bars + rule + label).properties(height=260)
+    label = alt.Chart(med).mark_text(align="left", dx=4, color="#2a211b").encode(x="x:Q", y=alt.value(10), text="label:N")
+    return (bars + rule + label).properties(height=320)
 
 
 def seen_by_year_chart(f: pd.DataFrame) -> alt.Chart | None:
@@ -236,7 +237,8 @@ with tabs[0]:
     c = st.columns(3)
     c[0].metric("Wildfire records", f"{n:,}")
     c[1].metric("Ever seen by the satellite", f"{100 * seen_n / n:.1f}%", help=f"{seen_n:,} of {n:,} records")
-    c[2].metric("Seen before the official report", f"{first_n:,} (about 1 in {round(n / first_n):,})" if first_n else "0",
+    c[2].metric("Seen before the official report", f"{first_n:,}",
+                delta=f"about 1 in {round(n / first_n):,} records" if first_n else None, delta_color="off", delta_arrow="off",
                 help="The satellite's first detection came before the official discovery time.")
 
     share = f.groupby(f["size_class"].astype(str))["matched"].agg(["size", "mean"])
@@ -390,7 +392,7 @@ with tabs[2]:
                 tooltip=["piece_name", alt.Tooltip("acq_utc:T", title="Overpass (UTC)"), "pixels",
                          alt.Tooltip("frp:Q", title="Fire power (MW)", format=".1f")])
             report = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color=FIRE, strokeWidth=2).encode(x="x:Q")
-            st.altair_chart((report + tl).properties(height=max(120, 28 * per["piece"].nunique()),
+            st.altair_chart((report + tl).properties(height=28 * per["piece"].nunique() + 130,
                                                      title="Each dot is one overpass; the ember line is the official report"),
                             width="stretch")
             st.caption("Dark navy = the first satellite fire; light navy = later satellite fires (after a gap of more than "
@@ -407,7 +409,8 @@ with tabs[3]:
         color=alt.Color("label:N", scale=alt.Scale(domain=list(LABELS.values()), range=[FIRE, HOTSPOT, UNSEEN, UNSEEN]),
                         legend=None),
         tooltip=["label", "satellite fires"])
-    st.altair_chart((bar + bar.mark_text(align="left", dx=4, color="#2a211b").encode(text=alt.Text("satellite fires:Q", format=",")))
+    st.altair_chart((bar + bar.mark_text(align="left", dx=4).encode(text=alt.Text("satellite fires:Q", format=","),
+                                                         color=alt.value("#2a211b")))
                     .properties(height=200), width="stretch")
     n_wf = int((fires["label"] == "wildfire record").sum())
     st.caption(f"{n_wf:,} of {len(fires):,} satellite fires in {years[0]}–{years[1]} match a wildfire record. "

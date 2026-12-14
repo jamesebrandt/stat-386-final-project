@@ -59,12 +59,13 @@ def wildfire_records(year: int) -> pd.DataFrame:
 def test_short_answer_counts_match_data():
     at = run_app()
     assert metric(at, "Wildfire records") == "11,419"
-    assert metric(at, "Seen before the official report").startswith("109 ")
+    first = next(m for m in at.metric if m.label == "Seen before the official report")
+    assert (first.value, first.delta) == ("109", "about 1 in 105 records")  # 11,419 / 109
 
     at = run_app(years=(2015, 2015))
     j = wildfire_records(2015)
     first = int((j["matched"].fillna(False).astype(bool) & (j["sat_lead_hours"] > 0)).sum())
-    assert metric(at, "Seen before the official report").split()[0] == f"{first:,}"
+    assert metric(at, "Seen before the official report") == f"{first:,}"
     tiny = j[j["size_class"].astype(str) == "≤0.25 ac"]
     tiny_pct = 100 * tiny["matched"].fillna(False).astype(bool).mean()
     takeaway = " ".join(m.value for m in at.tabs[0].markdown)
