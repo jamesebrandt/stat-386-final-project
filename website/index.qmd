@@ -8,7 +8,7 @@ subtitle: "Linking NASA FIRMS active-fire detections to official NIFC WFIGS wild
 <!-- Outline: 1–2 paragraphs introducing the motivating question, Utah 2015–2024 scope, and why comparing satellite detections against official discovery records matters. -->
 
 - **Motivating question:** Which wildfires do polar-orbiting satellites see, and how early do they detect them relative to official incident discovery? `[TBD: finalize group wording]`
-- **Scope:** Utah wildfire (`WF`) and prescribed-burn (`RX`) incident records from NIFC WFIGS joined to NASA FIRMS active-fire detections (2015–2024), using the satellite-first S-NPP join as the primary analysis.
+- **Scope:** Utah wildfire (`WF`) incident records from NIFC WFIGS joined to NASA FIRMS S-NPP VIIRS active-fire detections (2015–2024) with a satellite-first join.
 
 ## Quick Navigation
 
@@ -27,7 +27,7 @@ subtitle: "Linking NASA FIRMS active-fire detections to official NIFC WFIGS wild
 
 - **Fire size dominates detection:** `[TBD: summarize detection rates by final fire size]`
 - **Lead time vs. human reporting:** `[TBD: summarize median satellite lead time and time-of-day patterns]`
-- **Multi-satellite & unmatched detections:** `[TBD: summarize NOAA-20/MODIS additions and recurring hot spots]`
+- **Satellite fires with no wildfire record:** `[TBD: summarize recurring hot spots and other unmatched satellite fires]`
 
 ## Project Architecture
 
