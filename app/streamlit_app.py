@@ -74,10 +74,10 @@ def rate_chart(table: pd.DataFrame, x: str, title: str, sort=None) -> alt.Chart:
     tip = [alt.Tooltip(f"{x}:N", title="Group"), alt.Tooltip("n:Q", title="Fires", format=","),
            alt.Tooltip("k:Q", title="Seen", format=","), alt.Tooltip("pct:Q", title="Share seen (%)", format=".1f"),
            alt.Tooltip("lo_pct:Q", title="95% low", format=".1f"), alt.Tooltip("hi_pct:Q", title="95% high", format=".1f")]
-    rules = base.mark_rule(color=COLORS[0], opacity=0.5, strokeWidth=2).encode(y="lo_pct:Q", y2="hi_pct:Q")
-    dots = base.mark_circle(size=110, color=COLORS[0], stroke="white", strokeWidth=2, opacity=1).encode(
-        y=alt.Y("pct:Q", title="Share seen by satellite (%)", scale=alt.Scale(domain=[0, 100])), tooltip=tip)
-    line = base.mark_line(color=COLORS[0], strokeWidth=2, opacity=0.5).encode(y="pct:Q")
+    rules = base.mark_rule(color=SAT, opacity=0.5, strokeWidth=2).encode(y="lo_pct:Q", y2="hi_pct:Q")
+    dots = base.mark_circle(size=110, color=SAT, stroke="white", strokeWidth=2, opacity=1).encode(
+        y=alt.Y("pct:Q", title="Share seen by the satellite (%)", scale=alt.Scale(domain=[0, 100])), tooltip=tip)
+    line = base.mark_line(color=SAT, strokeWidth=2, opacity=0.5).encode(y="pct:Q")
     return (rules + line + dots).properties(height=300, title=title)
 
 
@@ -109,6 +109,91 @@ def size_mix_chart(f: pd.DataFrame) -> alt.Chart | None:
     labels = alt.Chart(g).mark_text(align="left", dx=6, color="#2a211b").encode(y=y, x="n:Q", text="label:N")
     return (bars + labels).properties(height=40 * len(g) + 20,
                                       title="Most records are tiny, and the satellite misses them")
+
+
+WINDOWS = ["12–4a", "4–8a", "8a–12p", "12–4p", "4–8p", "8p–12a"]
+
+
+def report_window(hours: pd.Series) -> pd.Series:
+    """Local discovery hour -> 4-hour window label (12–4a, 4–8a, ...)."""
+    return pd.cut(hours, [0, 4, 8, 12, 16, 20, 24], right=False, labels=WINDOWS)
+
+
+def hour_axis() -> alt.Axis:
+    return alt.Axis(values=[0, 6, 12, 18, 24], labelExpr="['12a','6a','12p','6p','12a'][datum.value / 6]")
+
+
+def reports_by_hour_chart(f: pd.DataFrame, passes: pd.Series) -> alt.Chart:
+    """Wildfire records by local hour of discovery (fires), with the satellite's two passes as bands."""
+    h = f["discovery_local_hour"].dropna().astype(int).value_counts().reindex(range(24), fill_value=0)
+    bars = pd.DataFrame({"start": h.index, "end": h.index + 1, "records": h.values})
+    top = max(int(bars["records"].max()), 1) * 1.12
+    band = pd.DataFrame({"start": passes.values - 0.18, "end": passes.values + 0.18, "top": top,
+                         "label": [f"satellite pass ~{clock(x)}" for x in passes.values], "mid": passes.values})
+    x = alt.X("start:Q", title="Local hour of official discovery", scale=alt.Scale(domain=[0, 24]), axis=hour_axis())
+    b = alt.Chart(bars).mark_bar(color=FIRE, cornerRadiusTopLeft=2, cornerRadiusTopRight=2, stroke="#fffaf5",
+                                 strokeWidth=1).encode(
+        x=x, x2="end:Q", y=alt.Y("records:Q", title="Wildfire records"),
+        tooltip=[alt.Tooltip("start:Q", title="Hour"), alt.Tooltip("records:Q", title="Records", format=",")])
+    r = alt.Chart(band).mark_rect(color=SAT, opacity=0.35).encode(x="start:Q", x2="end:Q", y=alt.datum(0), y2="top:Q")
+    t = alt.Chart(band).mark_text(color=SAT, dy=-6, fontSize=11).encode(x="mid:Q", y="top:Q", text="label:N")
+    return (r + b + t).properties(height=260)
+
+
+def first_by_window_chart(seen: pd.DataFrame) -> tuple[alt.Chart, pd.DataFrame]:
+    """Share of seen fires the satellite saw first, by 4-hour window of official discovery."""
+    lt = fl.lead_time_table(seen.assign(window=report_window(seen["discovery_local_hour"])), by="window")
+    lt = lt.reset_index().assign(n=lambda x: x["n"].astype(int))
+    lt["k"] = (lt["n"] * lt["share_satellite_first"]).round().astype(int)
+    lt["pct"], lt["label"] = 100 * lt["share_satellite_first"], lt["k"].astype(str) + " of " + lt["n"].astype(str)
+    lt["window"] = lt["window"].astype(str)
+    x = alt.X("window:N", sort=WINDOWS, title="Official discovery time (local)", axis=alt.Axis(labelAngle=0))
+    bars = alt.Chart(lt).mark_bar(color=SAT, cornerRadiusTopLeft=3, cornerRadiusTopRight=3, width=alt.RelativeBandSize(0.6)).encode(
+        x=x, y=alt.Y("pct:Q", title="Satellite saw it first (%)", scale=alt.Scale(domain=[0, 100])),
+        tooltip=[alt.Tooltip("window:N", title="Reported"), alt.Tooltip("label:N", title="Satellite first"),
+                 alt.Tooltip("pct:Q", title="%", format=".0f")])
+    text = alt.Chart(lt).mark_text(dy=-8, color="#2a211b").encode(x=x, y="pct:Q", text="label:N")
+    return (bars + text).properties(height=260), lt.set_index("window")
+
+
+def lead_time_chart(seen: pd.DataFrame, clip: float = 72, step: float = 6) -> alt.Chart:
+    """Histogram of lead time, bins aligned to 0: navy = satellite first, ember = people first."""
+    lead = seen["sat_lead_hours"].dropna().clip(-clip, clip - 1e-6)
+    start = (lead // step) * step
+    h = start.value_counts().rename_axis("start").reset_index(name="fires")
+    h["end"] = h["start"] + step
+    h["side"] = np.where(h["start"] >= 0, "Satellite first", "People first")
+    med = pd.DataFrame({"x": [seen["sat_lead_hours"].median()]})
+    med["label"] = med["x"].map(lambda v: f"median {v:+.1f} h")
+    bars = alt.Chart(h).mark_bar(cornerRadiusTopLeft=2, cornerRadiusTopRight=2, stroke="#fffaf5", strokeWidth=1).encode(
+        x=alt.X("start:Q", title="Lead time (hours; + = satellite first)", scale=alt.Scale(domain=[-clip, clip])),
+        x2="end:Q", y=alt.Y("fires:Q", title="Seen fires"),
+        color=alt.Color("side:N", scale=alt.Scale(domain=["Satellite first", "People first"], range=[SAT, FIRE]),
+                        legend=alt.Legend(orient="top", title=None)),
+        tooltip=[alt.Tooltip("start:Q", title="From (h)"), alt.Tooltip("end:Q", title="To (h)"), "fires:Q"])
+    rule = alt.Chart(med).mark_rule(color="#2a211b", strokeDash=[4, 3]).encode(x="x:Q")
+    label = alt.Chart(med).mark_text(align="left", dx=4, dy=-110, color="#2a211b").encode(x="x:Q", text="label:N")
+    return (bars + rule + label).properties(height=260)
+
+
+def seen_by_year_chart(f: pd.DataFrame) -> alt.Chart | None:
+    """Share seen per year for 10–100 ac and 100+ ac fires, with 95% bands; None when neither group is selected."""
+    group = f["size_class"].astype(str).map({"10–100 ac": "10–100 ac", "100–1,000 ac": "100+ ac", "1,000+ ac": "100+ ac"})
+    g = f.assign(group=group).dropna(subset=["group"])
+    if g.empty:
+        return None
+    t = fl.rate_table(g, ["group", "year"]).reset_index()
+    t["pct"], t["lo_pct"], t["hi_pct"] = 100 * t["rate"], 100 * t["lo"], 100 * t["hi"]
+    color = alt.Color("group:N", scale=alt.Scale(domain=["100+ ac", "10–100 ac"], range=[SAT, SAT_LIGHT]), legend=None)
+    x = alt.X("year:O", title=None, axis=alt.Axis(labelAngle=0))
+    band = alt.Chart(t).mark_area(opacity=0.15).encode(x=x, y="lo_pct:Q", y2="hi_pct:Q", color=color)
+    line = alt.Chart(t).mark_line(strokeWidth=2, point=alt.OverlayMarkDef(size=60, filled=True)).encode(
+        x=x, y=alt.Y("pct:Q", title="Share seen by the satellite (%)", scale=alt.Scale(domain=[0, 100])), color=color,
+        tooltip=[alt.Tooltip("group:N", title="Final size"), "year:O", alt.Tooltip("n:Q", title="Fires"),
+                 alt.Tooltip("k:Q", title="Seen"), alt.Tooltip("pct:Q", title="% seen", format=".0f")])
+    last = t.sort_values("year").groupby("group").tail(1)
+    labels = alt.Chart(last).mark_text(align="left", dx=8, fontWeight="bold").encode(x=x, y="pct:Q", text="group:N", color=color)
+    return (band + line + labels).properties(height=280)
 
 
 # --------------------------------------------------------------------------- sidebar
@@ -190,60 +275,52 @@ with tabs[0]:
     if n < 30:
         st.warning(f"Only {n} records match: rates are very uncertain.")
 
-# --------------------------------------------------------------------------- who gets seen
+# --------------------------------------------------------------------------- when it helps
 with tabs[1]:
-    st.subheader("Share of wildfire records seen by satellite")
-    by = st.selectbox("Compare by", ["Final size", "Cause", "Landowner at origin", "Month", "Year"])
-    col = {"Final size": "size_class", "Cause": "cause", "Landowner at origin": "landowner_kind",
-           "Month": "month", "Year": "year"}[by]
-    g = f.assign(**{col: f[col].fillna("Missing") if f[col].dtype == object else f[col]})
-    t = fl.rate_table(g, col)
-    sort = [s for s in fl.SIZE_LABELS if s in t.index] if col == "size_class" else None
-    st.altair_chart(rate_chart(t, by, f"Share seen by {by.lower()} · whiskers: 95% intervals", sort=sort),
-                    width="stretch")
-    small = t[t["n"] < 20]
-    if len(small):
-        st.caption(f"Groups with fewer than 20 fires ({', '.join(map(str, small.index))}) have wide intervals.")
-    with st.expander("Table"):
-        st.dataframe(t.assign(rate=lambda x: (x["rate"] * 100).round(1), lo=lambda x: (x["lo"] * 100).round(1),
-                              hi=lambda x: (x["hi"] * 100).round(1)).rename(
-            columns={"n": "fires", "k": "seen", "rate": "% seen", "lo": "95% low", "hi": "95% high"}))
-
-# --------------------------------------------------------------------------- lead time
-with tabs[1]:
-    seen = f[f["matched"]].copy()
-    if seen.empty:
-        st.info("None of the selected fires were seen by a satellite.")
+    seen = f[f["matched"]]
+    st.subheader("Share seen, by final size")
+    sized = f[f["size_class"].notna()]
+    if sized.empty:
+        st.info("None of the selected records has a final size.")
     else:
-        st.subheader("How early did the satellite see the fire?")
-        clip = st.slider("Show lead times between ± (hours)", 12, 168, 72, step=12)
-        seen["lead"] = seen["sat_lead_hours"].clip(-clip, clip)
-        lt = fl.lead_time_table(seen)
-        c = st.columns(3)
-        c[0].metric("Seen fires", f"{len(seen):,}")
-        c[1].metric("Median lead", f"{lt['median_h'].iloc[0]:+.1f} h")
-        c[2].metric("Satellite first", f"{lt['share_satellite_first'].iloc[0]:.0%}")
-        hist = alt.Chart(seen).mark_bar(color=COLORS[0], cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
-            x=alt.X("lead:Q", bin=alt.Bin(step=max(clip / 24, 1)), title="Lead time (hours, + = satellite first)"),
-            y=alt.Y("count():Q", title="Fires"), tooltip=[alt.Tooltip("count():Q", title="Fires")])
-        zero = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color="#191919").encode(x="x:Q")
-        st.altair_chart((hist + zero).properties(height=280), width="stretch")
-        st.caption(f"Values beyond ±{clip} h are piled into the end bars. Fires first seen weeks later are usually "
-                   "long fires whose early days the satellite missed.")
+        t = fl.rate_table(sized, "size_class")
+        st.altair_chart(rate_chart(t, "Final size", "Dots: share seen · whiskers: 95% intervals",
+                                   sort=[s for s in fl.SIZE_LABELS if s in t.index]), width="stretch")
+        small = t[t["n"] < 20]
+        if len(small):
+            st.caption(f"Size groups with fewer than 20 fires ({', '.join(map(str, small.index))}) have wide intervals.")
 
-        st.subheader("Lead time by time of official discovery")
-        seen["hour"] = (seen["discovery_local_hour"] // 2 * 2).astype(int)
-        hh = seen.groupby("hour")["sat_lead_hours"].agg(median="median", q25=lambda s: s.quantile(.25),
-                                                       q75=lambda s: s.quantile(.75), n="size").reset_index()
-        base = alt.Chart(hh).encode(x=alt.X("hour:Q", title="Local hour of discovery (2-hour bins)",
-                                            scale=alt.Scale(domain=[0, 24])))
-        chart = (base.mark_rule(color=COLORS[0], opacity=0.5, strokeWidth=2).encode(y="q25:Q", y2="q75:Q")
-                 + base.mark_line(color=COLORS[0], strokeWidth=2).encode(y=alt.Y("median:Q", title="Median lead (h)"))
-                 + base.mark_circle(size=90, color=COLORS[0], opacity=1).encode(
-                     y="median:Q", tooltip=["hour", alt.Tooltip("median:Q", format=".1f"), "n"]) + zero.encode(y="x:Q"))
-        st.altair_chart(chart.properties(height=260), width="stretch")
-        st.caption("S-NPP crosses Utah around 2:20 pm and 3:20 am local time. Fires reported in the "
-                   "late afternoon wait for the night pass; satellite-first cases are mostly morning reports.")
+    st.subheader("When fires are reported, and when the satellite passes")
+    st.altair_chart(reports_by_hour_chart(f, PASS_HOURS), width="stretch")
+    st.caption("Most fires are reported in the afternoon, after the day pass, so the satellite usually sees them "
+               "on a later pass.")
+
+    st.subheader("How often the satellite was first, by report time")
+    if seen.empty:
+        st.info("None of the selected fires was seen by the satellite.")
+    else:
+        chart, by_window = first_by_window_chart(seen)
+        st.altair_chart(chart, width="stretch")
+        notes = [f"reported {label}: first for {by_window.loc[w, 'label']}" for w, label in
+                 (("4–8a", "4–8 am"), ("12–4p", "noon–4 pm")) if w in by_window.index]
+        st.caption("Labels count seen fires. " + ("Fires " + "; fires ".join(notes) + ". " if notes else "")
+                   + f"The ~{clock(PASS_HOURS['N'])} pass catches fires that start overnight before anyone reports them.")
+
+        st.subheader("How early the satellite saw the fire")
+        lt = fl.lead_time_table(seen)
+        st.altair_chart(lead_time_chart(seen), width="stretch")
+        st.caption(f"{len(seen):,} seen fires; the satellite was first for {lt['share_satellite_first'].iloc[0]:.0%}. "
+                   "Lead times beyond ±72 h are piled into the end bars; fires first seen weeks later are usually long "
+                   "fires whose early days the satellite missed.")
+
+    st.subheader("Share seen, by year")
+    chart = seen_by_year_chart(f)
+    if chart is None:
+        st.caption("No 10+ acre fires in this selection.")
+    else:
+        st.altair_chart(chart, width="stretch")
+        st.caption("Bands are 95% intervals. S-NPP is the same satellite in all 10 years, so this tracks the fires and "
+                   "the records, not newer technology; across all years there is no clear trend.")
 
 # --------------------------------------------------------------------------- map
 with tabs[2]:

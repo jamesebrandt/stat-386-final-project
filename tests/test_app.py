@@ -71,6 +71,17 @@ def test_short_answer_counts_match_data():
     assert f"{tiny_pct:.1f}%" in takeaway  # the prose numbers follow the filters
 
 
+def test_when_it_helps_has_no_extra_controls_and_explains_year_gaps():
+    at = run_app()
+    tab = at.tabs[1]
+    assert len(tab.selectbox) == 0 and len(tab.slider) == 0
+    text = " ".join(c.value for c in tab.caption)
+    assert "13 of 23" in text  # satellite first for fires reported 4–8 am, all years and sizes
+
+    at = run_app(sizes=["≤0.25 ac"])
+    assert any("10+ acre" in c.value for c in at.tabs[1].caption)
+
+
 @pytest.mark.parametrize(
     "years, sizes",
     [
