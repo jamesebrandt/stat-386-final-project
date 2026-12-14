@@ -82,6 +82,22 @@ def test_when_it_helps_has_no_extra_controls_and_explains_year_gaps():
     assert any("10+ acre" in c.value for c in at.tabs[1].caption)
 
 
+def test_explore_and_about():
+    at = run_app()
+    explore, about = at.tabs[2], at.tabs[3]
+    assert explore.selectbox[0].value.startswith("Dollar Ridge (2018")
+    assert len(explore.multiselect) == 0  # one overview map, no layer picker
+    assert len(about.get("download_button")) == 1
+    assert any("jamesebrandt.github.io/stat-386-final-project" in m.value for m in about.markdown)
+
+    at = run_app(years=(2019, 2024))
+    d = fl.load_processed(DATA)
+    wf = d["incidents"].query("type_category == 'WF' and 2019 <= year <= 2024")
+    seen = wf.merge(d["incident_matches"].query("scenario == 'snpp' and matched"), on="incident_id")
+    top = seen.sort_values("final_acres", ascending=False).iloc[0]
+    assert at.tabs[2].selectbox[0].value.startswith(f"{top['name']} ({top['year']},")
+
+
 @pytest.mark.parametrize(
     "years, sizes",
     [

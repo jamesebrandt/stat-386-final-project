@@ -31,8 +31,6 @@ except ModuleNotFoundError:  # hosted copy (e.g. Streamlit Community Cloud): use
     import firelink as fl
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "processed"
-COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
-GRAY = "#b5b5b5"
 # One meaning per color, on every chart (validated for colorblind separation on the cream page).
 SAT = "#1c5fa8"  # the satellite: seen fires, pass times, satellite-first
 SAT_LIGHT = "#7ba7dc"  # lighter satellite step: smaller size group, later pieces of a fire
@@ -322,40 +320,25 @@ with tabs[1]:
         st.caption("Bands are 95% intervals. S-NPP is the same satellite in all 10 years, so this tracks the fires and "
                    "the records, not newer technology; across all years there is no clear trend.")
 
-# --------------------------------------------------------------------------- map
+# --------------------------------------------------------------------------- explore a fire
 with tabs[2]:
-    st.subheader("Fire records and satellite fires")
-    show = st.multiselect("Layers", ["Wildfire records seen", "Wildfire records not seen", "Unmatched satellite fires"],
-                          default=["Wildfire records seen", "Wildfire records not seen"])
-    layers = []
+    st.subheader("Where the records are, and which ones the satellite saw")
     pts = f.assign(acres=f["final_acres"].fillna(0), radius=np.clip(np.sqrt(f["final_acres"].fillna(0.1)) * 30, 300, 6000),
                    date=f["discovery_utc"].dt.strftime("%Y-%m-%d"))[["lon", "lat", "name", "acres", "radius", "date", "matched"]]
-    if "Wildfire records not seen" in show:
-        layers.append(pdk.Layer("ScatterplotLayer", pts[~pts["matched"]], get_position=["lon", "lat"], get_radius="radius",
-                                get_fill_color=rgb(GRAY, 140), pickable=True, stroked=False, radius_min_pixels=2))
-    if "Wildfire records seen" in show:
-        layers.append(pdk.Layer("ScatterplotLayer", pts[pts["matched"]], get_position=["lon", "lat"], get_radius="radius",
-                                get_fill_color=rgb(COLORS[0], 200), pickable=True, line_width_min_pixels=1,
-                                get_line_color=[255, 255, 255], stroked=True, radius_min_pixels=3))
-    if "Unmatched satellite fires" in show:
-        um = fires[fires["label"] != "wildfire record"].assign(
-            name=lambda x: x["label"].map(LABELS), acres=np.nan, date=lambda x: x["start_utc"].dt.strftime("%Y-%m-%d"))
-        layers.append(pdk.Layer("ScatterplotLayer", um[["lon", "lat", "name", "date", "n_detections"]], get_position=["lon", "lat"],
-                                get_radius=600, radius_min_pixels=2, get_fill_color=rgb(COLORS[1], 170), pickable=True))
-    if not layers:
-        st.info("Pick at least one layer.")
-    else:
-        st.pydeck_chart(pdk.Deck(layers=layers, initial_view_state=pdk.ViewState(latitude=39.4, longitude=-111.6, zoom=5.6),
-                                 tooltip={"text": "{name}\n{date}\n{acres} acres"}, map_style=None), height=560)
-        st.caption("Blue: records matched to a satellite fire. Gray: never seen. Orange: satellite fires with no "
-                   "wildfire record (hover for the likely explanation). Dot size grows with final fire size.")
+    st.pydeck_chart(pdk.Deck(layers=[
+        pdk.Layer("ScatterplotLayer", pts[~pts["matched"]], get_position=["lon", "lat"], get_radius="radius",
+                  get_fill_color=rgb(UNSEEN, 170), pickable=True, stroked=False, radius_min_pixels=2),
+        pdk.Layer("ScatterplotLayer", pts[pts["matched"]], get_position=["lon", "lat"], get_radius="radius",
+                  get_fill_color=rgb(SAT, 210), pickable=True, stroked=True, get_line_color=[255, 250, 245],
+                  line_width_min_pixels=1, radius_min_pixels=3)],
+        initial_view_state=pdk.ViewState(latitude=39.4, longitude=-111.6, zoom=5.6),
+        tooltip={"text": "{name}\n{date}\n{acres} acres"}, map_style=None), height=520)
+    st.caption("Navy: seen by the satellite. Beige: never seen. Dot size grows with final fire size; hover for the name.")
 
-# --------------------------------------------------------------------------- fire explorer
-with tabs[2]:
-    st.subheader("Explore one fire")
+    st.subheader("One fire, seen from space")
     pool = f[f["matched"]].sort_values("final_acres", ascending=False)
     if pool.empty:
-        st.info("No seen fires in the current selection.")
+        st.info("None of the selected fires was seen by the satellite.")
     else:
         opts = {f"{r['name']} ({r['year']}, {r['final_acres']:,.0f} ac)": r["incident_id"] for _, r in pool.head(400).iterrows()}
         default = next((k for k in opts if k.startswith("Dollar Ridge (2018")), list(opts)[0])
@@ -371,60 +354,67 @@ with tabs[2]:
         c = st.columns(4)
         c[0].metric("Final size", f"{rec['final_acres']:,.0f} ac")
         c[1].metric("Satellite fires", f"{len(ids)}", help="Gaps of more than 72 h between detections start a new satellite fire.")
-        c[2].metric("Lead time", f"{rec['sat_lead_hours']:+.1f} h")
+        c[2].metric("Lead time", f"{rec['sat_lead_hours']:+.1f} h", help="Positive: the satellite saw it before the official report.")
         c[3].metric("Pixels", f"{len(px):,}")
         st.caption(f"Discovered {rec['discovery_utc']:%Y-%m-%d %H:%M} UTC · cause: {rec['cause']} · matched "
                    f"{'inside its mapped perimeter' if rec.get('via') == 'perimeter' else 'by search radius'}.")
         if px.empty:
             st.info("No satellite detections are available for this matched record.")
         else:
-            px["color"] = [rgb(COLORS[0] if p == 1 else COLORS[1]) for p in px["piece"]]
-            px["label"] = "Satellite fire " + px["piece"].astype(int).astype(str) + " · " + px["satellite"] + " · " + \
-                px["acq_utc"].dt.strftime("%Y-%m-%d %H:%M")
+            px["color"] = [rgb(SAT if p == 1 else SAT_LIGHT) for p in px["piece"]]
+            px["label"] = "Satellite fire " + px["piece"].astype(int).astype(str) + " · " + \
+                px["acq_utc"].dt.strftime("%Y-%m-%d %H:%M") + " UTC"
             layers = [pdk.Layer("ScatterplotLayer", px[["lon", "lat", "color", "label", "frp"]], get_position=["lon", "lat"],
                                 get_fill_color="color", get_radius=190, pickable=True)]
             geom = d["perims"].get(str(inc_id).strip("{}").upper())
             if geom is not None:
                 layers.insert(0, pdk.Layer("GeoJsonLayer", {"type": "Feature", "geometry": geom.__geo_interface__},
-                                           stroked=True, filled=False, get_line_color=[90, 90, 90], line_width_min_pixels=2))
+                                           stroked=True, filled=False, get_line_color=[90, 80, 70], line_width_min_pixels=2))
             layers.append(pdk.Layer("ScatterplotLayer", pd.DataFrame({"lon": [rec["lon"]], "lat": [rec["lat"]], "label": ["Reported origin"]}),
-                                    get_position=["lon", "lat"], get_fill_color=[25, 25, 25, 255], get_radius=420, pickable=True))
+                                    get_position=["lon", "lat"], get_fill_color=rgb(FIRE, 255), get_line_color=[255, 250, 245],
+                                    stroked=True, line_width_min_pixels=2, get_radius=420, pickable=True))
             span = max(px["lat"].max() - px["lat"].min(), (px["lon"].max() - px["lon"].min()) * 0.77, 0.01)
             view = pdk.ViewState(latitude=(px["lat"].max() + px["lat"].min()) / 2, longitude=(px["lon"].max() + px["lon"].min()) / 2,
                                  zoom=float(np.clip(9.3 - np.log2(span / 0.3), 6, 12)))
             st.pydeck_chart(pdk.Deck(layers=layers, initial_view_state=view, tooltip={"text": "{label}"}, map_style=None), height=430)
-            per = px.groupby(["piece", "acq_utc", "days", "satellite"]).agg(pixels=("lat", "size"), frp=("frp", "sum")).reset_index()
+            per = px.groupby(["piece", "acq_utc", "days"]).agg(pixels=("lat", "size"), frp=("frp", "sum")).reset_index()
             per["piece_name"] = "Satellite fire " + per["piece"].astype(int).astype(str)
-            per["kind"] = np.where(per["piece"] == 1, "first satellite fire", "later satellite fires")
-            tl = alt.Chart(per).mark_circle(opacity=0.8, stroke="white", strokeWidth=1).encode(
+            per["kind"] = np.where(per["piece"] == 1, "First satellite fire", "Later satellite fires")
+            tl = alt.Chart(per).mark_circle(opacity=0.85, stroke="#fffaf5", strokeWidth=1).encode(
                 x=alt.X("days:Q", title="Days since official discovery"),
                 y=alt.Y("piece_name:N", title=None, sort=sorted(per["piece_name"].unique(), key=lambda s: int(s.split()[-1]))),
                 size=alt.Size("pixels:Q", title="Pixels", scale=alt.Scale(range=[20, 600])),
-                color=alt.Color("kind:N", scale=alt.Scale(domain=["first satellite fire", "later satellite fires"],
-                                                           range=COLORS[:2]), legend=alt.Legend(orient="top", title=None)),
-                tooltip=["piece_name", "satellite", alt.Tooltip("acq_utc:T", title="Overpass (UTC)"), "pixels",
-                         alt.Tooltip("frp:Q", title="FRP (MW)", format=".1f")])
-            st.altair_chart((tl + alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color="#191919").encode(x="x:Q"))
-                            .properties(height=max(120, 28 * per["piece"].nunique()), title="Each dot is one overpass"),
+                color=alt.Color("kind:N", scale=alt.Scale(domain=["First satellite fire", "Later satellite fires"],
+                                                           range=[SAT, SAT_LIGHT]), legend=alt.Legend(orient="top", title=None)),
+                tooltip=["piece_name", alt.Tooltip("acq_utc:T", title="Overpass (UTC)"), "pixels",
+                         alt.Tooltip("frp:Q", title="Fire power (MW)", format=".1f")])
+            report = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color=FIRE, strokeWidth=2).encode(x="x:Q")
+            st.altair_chart((report + tl).properties(height=max(120, 28 * per["piece"].nunique()),
+                                                     title="Each dot is one overpass; the ember line is the official report"),
                             width="stretch")
-            st.caption("Blue = the first satellite fire, orange = later satellite fires (after a gap of more than 72 h). "
-                       "Gray outline = mapped perimeter, black dot = reported origin.")
+            st.caption("Dark navy = the first satellite fire; light navy = later satellite fires (after a gap of more than "
+                       "72 h). Gray outline = mapped perimeter; ember dot = reported origin.")
 
-# --------------------------------------------------------------------------- outliers
+# --------------------------------------------------------------------------- about the data
 with tabs[3]:
-    st.subheader("What satellites see that is not a wildfire record")
+    st.subheader("Satellite fires, by what they match")
     vc = fires["label"].map(LABELS).value_counts().rename_axis("label").reset_index(name="satellite fires")
-    vc["order"] = vc["label"].map({v: i for i, v in enumerate(LABELS.values())})
     lab_sort = [v for v in LABELS.values() if v in set(vc["label"])]
     bar = alt.Chart(vc).mark_bar(cornerRadiusEnd=4, height=22).encode(
-        y=alt.Y("label:N", sort=lab_sort, title=None, axis=alt.Axis(labelLimit=300)), x=alt.X("satellite fires:Q"),
-        color=alt.Color("label:N", scale=alt.Scale(domain=list(LABELS.values()), range=COLORS[:5]), legend=None),
+        y=alt.Y("label:N", sort=lab_sort, title=None, axis=alt.Axis(labelLimit=300)),
+        x=alt.X("satellite fires:Q", scale=alt.Scale(domain=[0, max(int(vc["satellite fires"].max()), 1) * 1.15])),
+        color=alt.Color("label:N", scale=alt.Scale(domain=list(LABELS.values()), range=[FIRE, HOTSPOT, UNSEEN, UNSEEN]),
+                        legend=None),
         tooltip=["label", "satellite fires"])
-    st.altair_chart((bar + bar.mark_text(align="left", dx=4).encode(text="satellite fires:Q", color=alt.value("#191919")))
+    st.altair_chart((bar + bar.mark_text(align="left", dx=4, color="#2a211b").encode(text=alt.Text("satellite fires:Q", format=",")))
                     .properties(height=200), width="stretch")
-    st.markdown("**Recurring hot spots**: ~750 m cells that light up on 8+ days across 3+ years. Wildfires rarely do "
+    n_wf = int((fires["label"] == "wildfire record").sum())
+    st.caption(f"{n_wf:,} of {len(fires):,} satellite fires in {years[0]}–{years[1]} match a wildfire record. "
+               "The rest are recurring hot spots, single stray pixels, and other fires with no record (possibly prescribed "
+               "burns, which this project leaves out, or fires reported outside WFIGS).")
+    st.markdown("**Recurring hot spots** are ~750 m cells that light up on 8+ days across 3+ years. Wildfires rarely do "
                 "that; gas flares and industrial sites do. They cluster in the Uinta Basin oil and gas fields and along "
-                "the Wasatch Front. *Likely* explanations: individual sites have not been checked.")
+                "the Wasatch Front. These are *likely* explanations: individual sites have not been checked.")
     cells = d["hotspot_cells"]
     rec_cells = cells[cells["recurring"]].assign(radius=lambda x: np.clip(x["n_days"], 8, 200) * 12,
                                                  label=lambda x: x["n_days"].astype(str) + " days with detections, "
@@ -432,32 +422,33 @@ with tabs[3]:
     static = det[det["type"].isin([2, 3])].assign(label=lambda x: "FIRMS flag: " + x["firms_type"])
     st.pydeck_chart(pdk.Deck(layers=[
         pdk.Layer("ScatterplotLayer", static[["lon", "lat", "label"]], get_position=["lon", "lat"], get_radius=250,
-                  radius_min_pixels=2, get_fill_color=rgb(COLORS[1], 160), pickable=True),
+                  radius_min_pixels=2, get_fill_color=rgb(UNSEEN, 200), pickable=True),
         pdk.Layer("ScatterplotLayer", rec_cells[["lon", "lat", "radius", "label"]], get_position=["lon", "lat"],
-                  get_radius="radius", radius_scale=6, radius_min_pixels=3, get_fill_color=rgb(COLORS[0], 170),
+                  get_radius="radius", radius_scale=6, radius_min_pixels=3, get_fill_color=rgb(HOTSPOT, 180),
                   pickable=True)],
         initial_view_state=pdk.ViewState(latitude=39.6, longitude=-111.4, zoom=5.8), tooltip={"text": "{label}"},
-        map_style=None), height=480)
-    st.caption("Blue: recurring cells we found (size = days with detections). Orange: pixels NASA FIRMS already flags as "
-               "static land sources or offshore (Great Salt Lake).")
+        map_style=None), height=460)
+    st.caption("Plum: recurring cells we found, 2015–2024 (size = days with detections). Beige: pixels NASA FIRMS "
+               "already flags as static land sources or offshore (Great Salt Lake).")
 
-# --------------------------------------------------------------------------- data & method
-with tabs[3]:
-    st.subheader("How the join works")
+    st.subheader("How the match works")
     st.markdown(
         """
-1. **Satellite fires.** S-NPP fire pixels within 1.5 km and 72 hours of each other are
-   chained into one satellite fire. Only pixels FIRMS labels as presumed vegetation fire (type 0) are used.
-2. **Candidates.** A satellite fire is a candidate for a record if one of its pixels is inside the record's mapped
-   perimeter (+1 km), or within a search radius of the reported origin: 2 km, or twice the radius of a circle the size
-   of the final fire if that is bigger (max 25 km). It must also fall between 3 days before discovery and 1 day after
-   the fire was declared out.
-3. **Assignment.** Each satellite fire goes to the candidate record discovered closest in time to its first pixel. A
-   long fire can collect several satellite fires.
-**Limits.** WFIGS only covers agencies that report to it; origins can be off; fire-out times are often recorded late;
-records with no perimeter rely on the search radius, which can sweep in nearby hot spots for very large fires.
+1. **Satellite fires.** S-NPP fire pixels within 1.5 km and 72 hours of each other are chained into one satellite
+   fire. Only pixels FIRMS labels as presumed vegetation fire are used.
+2. **Candidates.** A satellite fire can match a record if one of its pixels is inside the record's mapped perimeter
+   (+1 km) or within a search radius of the reported origin (2 km, wider for big fires, at most 25 km), between
+   3 days before discovery and 1 day after the fire was declared out.
+3. **Assignment.** Each satellite fire goes to the candidate discovered closest in time to its first pixel. A long
+   fire can collect several satellite fires.
+
+**Limits.** WFIGS covers only agencies that report to it; reported origins and fire-out times can be off; for very
+large fires the search radius can sweep in nearby hot spots. A match is an association in space and time: it does not
+show who or what found the fire.
 """
     )
-    st.download_button("Download the filtered fire records (CSV)",
+    st.download_button("Download the selected fire records (CSV)",
                        f.drop(columns=[c for c in f.columns if f[c].dtype == "category"]).to_csv(index=False).encode(),
                        file_name="utah_fires_filtered.csv", mime="text/csv")
+    st.markdown("[Project website and report](https://jamesebrandt.github.io/stat-386-final-project/) · "
+                "[Code and data on GitHub](https://github.com/jamesebrandt/stat-386-final-project)")
