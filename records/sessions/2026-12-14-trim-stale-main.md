@@ -9,3 +9,4 @@
 - `website/index.qmd`: scope line no longer lists prescribed burns; the multi-satellite highlight placeholder now refers to unmatched satellite fires. Other TBDs left for the site owner.
 - Not changed: `website/report.qmd` (Jeremy's branch replaces it), older `records/` (history), and the duplicate FIRMS JSON in `data/raw/` (removing it would not shrink the repo history and `data/README.md` points to it).
 - Verification: fresh `uv sync --extra app` in a new worktree; `uv run pytest` passed 19 tests. App run headless with Streamlit's `AppTest`: 8 tabs render, no exceptions or error messages.
+- Follow-up (same day): James made the app public; Claude checked it loads signed out. Fixed outdated app wording: dropped "draft" from the caption, "satellites see about 1%" → "the satellite sees about 0.5%" (39 of 7,370 records ≤0.25 ac), singular satellite, and removed the reference to the removed join-method switch.

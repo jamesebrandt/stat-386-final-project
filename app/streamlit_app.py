@@ -103,7 +103,7 @@ links = d["links_snpp"]
 fire_col = "sat_fire_snpp"
 
 st.title("Which Utah wildfires do satellites see, and how early?")
-st.caption("A STAT 386 project draft. Satellite fire detections (NASA FIRMS) matched to official fire records "
+st.caption("A STAT 386 project. Satellite fire detections (NASA FIRMS) matched to official fire records "
            "(NIFC WFIGS). **Lead time = official discovery − first satellite detection**, so positive means the "
            "satellite saw the fire first.")
 
@@ -130,14 +130,14 @@ with tabs[0]:
 (375 m at nadir) that are hotter than their surroundings. We group those pixels into
 *satellite fires* and match each one to the official record it most likely belongs to.
 
-- **Size decides almost everything.** Two-thirds of Utah's records end at a quarter acre or less; the satellites
-  see about 1% of those, but most fires over 1,000 acres.
-- **Satellites rarely beat people.** Most fires are reported in the afternoon, between overpasses, so the
+- **Size decides almost everything.** Two-thirds of Utah's records end at a quarter acre or less; the satellite
+  sees about 0.5% of those, but most fires over 1,000 acres.
+- **The satellite rarely beats people.** Most fires are reported in the afternoon, between overpasses, so the
   satellite usually sees them hours later. It is first for about 1 in 5 of the fires it sees, more often for small ones.
 - **Some satellite fires do not match a wildfire record**: recurring hot spots, single pixels, and other
   unmatched detections. See *Outliers & flares*.
 
-Use the sidebar to switch join method or narrow the fires; every tab updates.
+Use the sidebar to narrow the fires; every tab updates.
 """
     )
     if len(f) < 30:

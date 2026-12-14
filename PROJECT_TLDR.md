@@ -66,7 +66,9 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 
 - [x] App on Streamlit Community Cloud: <https://firelink.streamlit.app/> (from `main`, `app/streamlit_app.py`;
       redeploys on each merge to `main`).
-- [ ] Make the app public (on the app: **Share** → **Make this app public**) and check it signed out.
+- [x] App made public (2026-12-14, James); loads signed out with current numbers. It sleeps when idle, so open
+      it once shortly before grading.
+- [ ] App V2: simplify the tabs and improve the charts (James).
 - [x] GitHub Pages turned on (2026-12-14): source `gh-pages` branch, `/ (root)`, at
       <https://jamesebrandt.github.io/stat-386-final-project/>. The branch still holds the Dec 11 outline build.
 - [ ] Technical report (Jeremy, branch `write-technical-report`): update counts to the Dec 13 rebuild, fill in
