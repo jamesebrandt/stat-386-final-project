@@ -1,0 +1,11 @@
+# "Ember" theme for the Streamlit app (records/decisions/2026-12-14-app-v2-design.md).
+# Color roles: navy = satellite, ember = fires and people's reports, plum = non-wildfire hot spots.
+[theme]
+base = "light"
+backgroundColor = "#fffaf5"
+secondaryBackgroundColor = "#f6eee6"
+textColor = "#2a211b"
+primaryColor = "#e8590c"
+headingFont = "serif"
+font = "sans-serif"
+chartCategoricalColors = ["#1c5fa8", "#e8590c", "#8a4fbf", "#e0a100"]
