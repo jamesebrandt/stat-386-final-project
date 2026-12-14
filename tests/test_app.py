@@ -98,6 +98,15 @@ def test_explore_and_about():
     assert at.tabs[2].selectbox[0].value.startswith(f"{top['name']} ({top['year']},")
 
 
+def test_explore_fire_whose_satellite_fire_starts_after_the_selected_years():
+    # Bear (2021) has a satellite fire that starts in 2022, outside a slider that ends at 2021.
+    at = run_app(years=(2021, 2021))
+    pick = at.tabs[2].selectbox[0]
+    bear = next(o for o in pick.options if o.startswith("Bear (2021"))
+    pick.set_value(bear).run()
+    assert not at.exception, [e.value for e in at.exception]
+
+
 @pytest.mark.parametrize(
     "years, sizes",
     [

@@ -347,8 +347,9 @@ with tabs[2]:
         rec = pool[pool["incident_id"] == inc_id].iloc[0]
         ids = links[(links["incident_id"] == inc_id) & links["assigned"]]["sat_fire_id"].tolist()
         px = det[det[fire_col].isin(ids)].copy()
-        order = {sid: i + 1 for i, sid in enumerate(fires.set_index("sat_fire_id").loc[ids].sort_values("start_utc").index)} \
-            if ids else {}
+        # All satellite fires, not the year-filtered ones: a fire's later pieces can start after the selected years.
+        starts = d["sat_fires_snpp"].set_index("sat_fire_id").loc[ids, "start_utc"].sort_values()
+        order = {sid: i + 1 for i, sid in enumerate(starts.index)}
         px["piece"] = px[fire_col].map(order)
         px["days"] = (px["acq_utc"] - rec["discovery_utc"]).dt.total_seconds() / 86400
         c = st.columns(4)
