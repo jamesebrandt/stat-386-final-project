@@ -6,7 +6,6 @@ All coordinates are WGS84 longitude/latitude in decimal degrees.
 from __future__ import annotations
 
 import numpy as np
-import shapely
 from shapely.geometry import Polygon
 
 EARTH_RADIUS_KM = 6371.0088
@@ -46,16 +45,6 @@ def haversine_km(lat1, lon1, lat2, lon2):
     lat1, lon1, lat2, lon2 = (np.radians(np.asarray(v, dtype=float)) for v in (lat1, lon1, lat2, lon2))
     a = np.sin((lat2 - lat1) / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin((lon2 - lon1) / 2) ** 2
     return 2 * EARTH_RADIUS_KM * np.arcsin(np.sqrt(a))
-
-
-def in_polygon(lon, lat, polygon=UTAH_POLYGON, buffer_deg: float = 0.0) -> np.ndarray:
-    """Return a boolean array: is each (lon, lat) point inside ``polygon``?
-
-    ``buffer_deg`` grows the polygon by that many degrees (about 1.1 km per 0.01 degree)
-    to tolerate points that fall right on a border.
-    """
-    shape = polygon.buffer(buffer_deg) if buffer_deg else polygon
-    return shapely.contains_xy(shape, np.asarray(lon, dtype=float), np.asarray(lat, dtype=float))
 
 
 def acres_to_radius_km(acres) -> np.ndarray:
