@@ -1,38 +1,29 @@
 ---
 title: "Firelink: Utah Wildfires & Satellite Detection (2015–2024)"
-subtitle: "Linking NASA FIRMS active-fire detections to official NIFC WFIGS wildfire records"
+subtitle: "Comparing NASA FIRMS detections with official NIFC WFIGS wildfire records"
 ---
 
 ## Overview
 
-<!-- Outline: 1–2 paragraphs introducing the motivating question, Utah 2015–2024 scope, and why comparing satellite detections against official discovery records matters. -->
+Firelink compares Utah wildfire records from 2015–2024 with thermal detections from NASA's S-NPP satellite. We group nearby detections into satellite fires, match those groups to official incident records, and examine how match rates vary by final reported fire size and when satellite detections occur relative to official discovery.
 
-- **Motivating question:** Which wildfires do polar-orbiting satellites see, and how early do they detect them relative to official incident discovery? `[TBD: finalize group wording]`
-- **Scope:** Utah wildfire (`WF`) incident records from NIFC WFIGS joined to NASA FIRMS S-NPP VIIRS active-fire detections (2015–2024) with a satellite-first join.
+The results describe matches under our spatial and timing rules. They do not confirm that every detection is a wildfire, or that every unmatched incident went unseen by all satellites.
 
-## Quick Navigation
+## Findings at a glance
 
-<!-- Outline: Keep prominent links to all required deliverables from the project instructions. -->
+- **587 of 11,419 wildfire records (5.1%)** had a matched satellite fire.
+- Match rates increased with final reported fire size: **0.5%** for fires of 0.25 acres or less and **87%** for fires over 1,000 acres.
+- For matched incidents, the satellite detection came first **18.6%** of the time; median lead time was **−1.8 hours**.
 
-- [Technical Report](report.qmd) — Motivating question, custom dataset, exploratory analysis, findings, limitations, and team/AI disclosures.
-- [Tutorial](tutorial.qmd) — Step-by-step executed walkthrough of installing `firelink` and running a core workflow.
-- [Package Reference](reference.qmd) — User-facing documentation for the `firelink` Python package and `firelink-build` CLI.
-- [Interactive Streamlit App](https://firelink.streamlit.app/) — Explore matched fires, detection rates, lead times, and individual incidents interactively.
-- [Dataset & Data Dictionary](https://github.com/jamesebrandt/stat-386-final-project/blob/main/data/README.md) — Raw sources, processed tables, and one-command rebuild instructions.
-- [GitHub Repository](https://github.com/jamesebrandt/stat-386-final-project) — Source code, notebooks, tests, and decision records.
+## Explore the project
 
-## Key Highlights
+- [Technical Report](report.qmd) — Data, methods, findings, limitations, and next steps.
+- [Tutorial](tutorial.qmd) — Install Firelink and build the analysis tables.
+- [Package Reference](reference.qmd) — Functions, parameters, and assumptions.
+- [Interactive App](https://firelink.streamlit.app/) — Explore detection rates, lead times, and individual incidents.
+- [Dataset and Data Dictionary](https://github.com/jamesebrandt/stat-386-final-project/blob/main/data/README.md) — Sources, prepared tables, and rebuild instructions.
+- [GitHub Repository](https://github.com/jamesebrandt/stat-386-final-project) — Source code, notebooks, and project records.
 
-<!-- Outline: 3–4 headline takeaways once final numbers and wording are verified. -->
+## How it fits together
 
-- **Fire size dominates detection:** `[TBD: summarize detection rates by final fire size]`
-- **Lead time vs. human reporting:** `[TBD: summarize median satellite lead time and time-of-day patterns]`
-- **Satellite fires with no wildfire record:** `[TBD: summarize recurring hot spots and other unmatched satellite fires]`
-
-## Project Architecture
-
-<!-- Outline: Briefly explain how the pieces connect (acquire/clean/match package -> processed parquet tables -> Streamlit app & Quarto report). -->
-
-- `firelink` Python package (`src/firelink/`)
-- Processed dataset (`data/processed/`) rebuilt via `uv run firelink-build --output-dir data/processed`
-- Hosted explorer (`app/streamlit_app.py`)
+The `firelink` package acquires and prepares source data, groups satellite detections, and matches them to WFIGS incidents. The resulting tables support the technical report and the interactive app.
