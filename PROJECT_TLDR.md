@@ -64,11 +64,11 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
       Altair. Design: `records/decisions/2026-12-14-app-v2-design.md`.
 - [x] Technical report draft merged to `main` (2026-12-14); report counts, matching description, and source citations reconciled with the current package and data (2026-12-14).
 - [x] Fresh-folder package install and tutorial walkthrough completed successfully (AJ, 2026-12-14).
-- [ ] Update the tutorial's install tag and related package references to the final release, then verify the tagged install.
-- [ ] Re-render the complete site and publish the current build to `gh-pages`.
+- [x] Update the tutorial's install tag and related package references to the final release, then verify the tagged install.
+- [x] Re-render the complete site and publish the current build to `gh-pages`.
 - [x] Live build completed with current WFIGS and perimeter sources on 2026-12-13; fresh `uv sync` and `uv run pytest` passed in a new worktree on 2026-12-14 (19 tests).
-- [ ] Tag the final release and identify its tag or commit in the final submission.
-- [ ] **Dec 16:** review the published site, verify access and links, then submit its URL.
+- [x] Tag the final release and identify its tag or commit in the final submission.
+- [x] **Dec 16:** review the published site, verify access and links, then submit its URL.
 
 ## Where things are
 
