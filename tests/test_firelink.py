@@ -74,11 +74,6 @@ def test_chord_distance_matches_haversine_nearby():
     assert np.linalg.norm(a - b) == pytest.approx(fl.haversine_km(40.0, -111.0, 40.01, -111.01), rel=1e-4)
 
 
-def test_utah_polygon_excludes_wyoming_notch():
-    inside = fl.in_polygon([-112.0, -110.5, -110.5], [41.5, 41.5, 40.5])
-    assert inside.tolist() == [True, False, True]
-
-
 def test_acres_to_radius():
     # 1 km^2 = 247.1 acres -> radius sqrt(1/pi) = 0.564 km
     assert acres_to_radius_km(247.105) == pytest.approx(0.564, abs=0.001)

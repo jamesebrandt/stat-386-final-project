@@ -1,53 +1,82 @@
 ---
 title: "Package Tutorial"
-subtitle: "Build Utah wildfire tables with firelink"
+subtitle: "Install Firelink from GitHub and explore wildfire detection rates"
 ---
 
-**TL;DR:** Install `firelink`, build tables from its bundled FIRMS archive and current WFIGS sources, and use the returned DataFrames.
+Firelink connects NASA S-NPP satellite detections with official Utah wildfire records. In this walkthrough, you will install the package in a new Python project, build the analysis tables, and calculate how often a satellite fire was matched to a wildfire record in each final-size category.
 
-## Install
+The build uses a bundled NASA FIRMS archive and requests current WFIGS incident and fire-perimeter data, so an internet connection is required. Since those online sources can change, results may differ slightly when you rebuild the tables later.
 
-Clone the repository and install its dependencies with [uv](https://docs.astral.sh/uv/):
+## 1. Start in a Python project
+
+Run the commands below from a project managed by [uv](https://docs.astral.sh/uv/). If you already have one, open a terminal in its folder. If not, create one like this:
 
 ```bash
-git clone https://github.com/jamesebrandt/stat-386-final-project.git
-cd stat-386-final-project
-uv sync
+uv init wildfire-analysis
+cd wildfire-analysis
 ```
 
-The FIRMS S-NPP JSON archive is bundled with the package. Building requests current WFIGS incident records and mapped fire perimeters, so it needs an internet connection. The returned incident and match tables reflect the source records available when you run it.
+Install Git if it is not already available. This project is separate from the Firelink source repository; `uv add` will record Firelink as a dependency here.
 
-You can also read the bundled archive directly with `fl.load_firms()`; the build does this internally before cleaning the detections.
+## 2. Install Firelink from GitHub
 
-## Build tables in memory
+Add the package from the project's public GitHub repository:
+
+```bash
+uv add "git+https://github.com/jamesebrandt/stat-386-final-project" --tag v0.1.0
+```
+
+`uv` fetches that tagged version of the repository, builds the package using its `pyproject.toml`, installs it in this project's environment, and records the dependency in the project's `pyproject.toml` and `uv.lock`. The repository name is `stat-386-final-project`; the Python package name used in imports is `firelink`. When a newer release is available, use its tag in place of `v0.1.0`.
+
+You can check that the import works:
+
+```bash
+uv run python -c "import firelink; print(firelink.__version__)"
+```
+
+## 3. Build the analysis tables
+
+Import the package using its Python name, `firelink`. `fl.build()` is a convenience function that runs several package steps: it reads the bundled FIRMS archive, requests WFIGS wildfire records and mapped fire perimeters, cleans the inputs, groups nearby satellite pixels into satellite fires, and matches those groups to incident records. You can also call the package functions for these steps individually when you want more control; see the [package reference](reference.qmd).
 
 ```{python}
 import firelink as fl
 
 tables = fl.build()
 incidents = tables["incidents"]
-detections = tables["detections"]
-satellite_fires = tables["sat_fires_snpp"]
 matches = tables["incident_matches"]
+
+print(f"Wildfire records: {len(incidents):,}")
+print(f"Records with a satellite match: {matches['matched'].sum():,}")
 ```
 
-`tables` is a dictionary of DataFrames, plus the downloaded perimeter GeoJSON under `"perimeters"`. The build does not save Parquet files unless you ask it to.
+`tables` is a dictionary. Its values include pandas DataFrames such as `incidents`, `detections`, `sat_fires_snpp`, and `incident_matches`, plus perimeter GeoJSON under `perimeters`. The build returns these in memory; it does not write files unless you pass an `output_dir`.
+
+## 4. Calculate match rates by final fire size
+
+The incident table has one row per WFIGS wildfire record. The match table has one row per incident and records whether a satellite fire was matched. Join them by `incident_id`, then ask Firelink for a rate table:
 
 ```{python}
-incidents[["incident_id", "name", "final_acres", "year"]].head()
+by_size = incidents.merge(
+    matches,
+    on="incident_id",
+    validate="one_to_one",
+)
+
+# Exclude records whose final reported size is missing from the size comparison.
+by_size_known = by_size.dropna(subset=["size_class"])
+rates = fl.rate_table(by_size_known, "size_class")
+rates[["n", "k", "rate", "lo", "hi"]]
 ```
 
-## Explore detection rates
+The output has one row per size category:
 
-Join incident-level outcomes to incident attributes, then calculate the share matched by final-size category:
+- `n` is the number of wildfire records in the category.
+- `k` is the number with a matched satellite fire.
+- `rate` is `k / n`.
+- `lo` and `hi` are the lower and upper bounds of a 95% Wilson interval for that rate.
 
-```{python}
-by_size = incidents.merge(matches, on="incident_id")
-fl.rate_table(by_size, "size_class")
-```
+These categories use `final_acres`, the final reported fire size. They do not represent a fire's size when it was first reported. The comparison describes how often the satellite matched records of different final sizes.
 
-The rate table includes counts, the matched share, and a Wilson 95% interval. `final_acres` is the final reported size, not the size when the fire was first reported.
+## Where to explore next
 
-## Saving results
-
-The tables are pandas DataFrames. If you want to keep one, you can save it using any method or format that fits your workflow.
+Firelink can also summarize whether satellite detections came before or after official discovery, group detections into satellite fires, identify places with recurring hot spots, and show how satellite fires were linked to wildfire records. The [package reference](reference.qmd) describes the functions and assumptions for these analyses.

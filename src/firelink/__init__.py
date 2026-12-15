@@ -29,7 +29,7 @@ from .clean import (
 )
 from .data import load_processed
 from .events import build_satellite_fires, link_detections, summarize_satellite_fires
-from .geo import UTAH_POLYGON, haversine_km, in_polygon
+from .geo import UTAH_POLYGON, haversine_km
 from .match import match_fires_to_incidents, perimeters_by_incident
 from .build import build
 
@@ -38,7 +38,7 @@ __version__ = "0.1.0"
 __all__ = [
     "SIZE_LABELS", "UTAH_POLYGON", "build_satellite_fires", "clean_detections", "clean_incidents",
     "build", "fetch_perimeters",
-    "fetch_wfigs_incidents", "haversine_km", "in_polygon", "label_satellite_fires", "lead_time_table",
+    "fetch_wfigs_incidents", "haversine_km", "label_satellite_fires", "lead_time_table",
     "link_detections", "load_firms", "load_processed", "match_fires_to_incidents",
     "perimeters_by_incident", "rate_table", "recurring_hotspots",
     "size_class", "summarize_satellite_fires", "wilson_interval",

@@ -4,13 +4,11 @@ subtitle: "Core user API for firelink"
 toc: true
 ---
 
-**TL;DR:** `firelink` bundles the project FIRMS archive, requests current WFIGS/perimeter data when building, and returns analysis tables as pandas DataFrames.
-
 ## Build the project tables
 
 ### `build(start_year=2015, end_year=2024, output_dir=None)`
 
-Builds Utah wildfire analysis tables using the bundled FIRMS S-NPP JSON archive and current WFIGS incident/perimeter services.
+Builds Utah wildfire analysis tables using the bundled FIRMS S-NPP JSON archive and current WFIGS incident and perimeter services.
 
 - **Returns:** a dictionary with DataFrames named `incidents`, `detections`, `sat_fires_snpp`, `incident_matches`, `links_snpp`, and `hotspot_cells`, plus perimeter GeoJSON under `perimeters`.
 - **Saving:** by default, tables stay in memory. Pass `output_dir="results"` to save DataFrames as Parquet and perimeters as GeoJSON in that folder.
@@ -25,34 +23,34 @@ incidents = tables["incidents"]
 
 ### `load_processed(processed_dir=None)`
 
-Loads saved build outputs into a dictionary. Pass the folder supplied to `build(output_dir=...)`; omitting it searches upward for `data/processed/` for compatibility with the project app and notebooks.
+Loads saved build outputs into a dictionary. Pass the folder supplied to `build(output_dir=...)`; omitting it searches upward for `data/processed/` for compatibility with the project app and notebooks. Tables without saved files are skipped.
 
 ## Load and clean source tables
 
 - `load_firms(path=None)` reads the bundled FIRMS archive JSON by default; pass a path to read another archive JSON.
 - `clean_incidents(raw)` standardizes WFIGS incident records, parses times, and derives final-size categories.
 - `clean_detections(raw)` standardizes FIRMS detections and derives UTC/local time and sensor fields.
-- `size_class(acres)` bins final reported acres; `SIZE_LABELS` provides the labels.
+- `size_class(acres)` bins final reported acres into the project's six size categories; `SIZE_LABELS` contains those category labels.
 
 ## Group detections and match incidents
 
-- `build_satellite_fires(detections, link_km=1.5, link_hours=72)` returns detections with satellite-fire IDs and a summary DataFrame. Pixels are chained when within both thresholds.
-- `link_detections(detections, link_km=1.5, link_hours=72)` returns group IDs for each detection.
-- `summarize_satellite_fires(detections, id_col="sat_fire_id")` summarizes each group.
-- `match_fires_to_incidents(fires, detections, incidents, ...)` returns candidate links and incident summaries, using spatial and temporal rules. Positive `sat_lead_hours` means the satellite detection came first.
-- `perimeters_by_incident(geojson)` indexes perimeter geometries by incident ID.
-- `fetch_wfigs_incidents(...)` and `fetch_perimeters(...)` retrieve the source records used by `build()`.
+- `link_detections(detections, link_km=1.5, link_hours=72.0)` returns group IDs, one per input detection. The data must contain `lat`, `lon`, and `acq_utc` columns.
+- `summarize_satellite_fires(detections, id_col="sat_fire_id")` returns one summary row per satellite-fire ID in `id_col`.
+- `build_satellite_fires(detections, link_km=1.5, link_hours=72.0, id_col="sat_fire_id")` returns a copy of the detections with the group ID column and a summary DataFrame. Detections are linked when they are within both distance and time thresholds.
+- `perimeters_by_incident(geojson)` returns a dictionary mapping normalized incident IDs to perimeter geometries. Multiple perimeter features for one incident are merged.
+- `match_fires_to_incidents(fires, detections, incidents, perimeters=None, id_col="sat_fire_id", base_radius_km=2.0, size_radius_factor=2.0, max_radius_km=25.0, before_days=3.0, after_days=1.0, perimeter_buffer_km=1.0)` returns candidate links and an incident-level summary. It matches satellite fires by spatial and temporal proximity, using perimeters when available and a size-adjusted radius otherwise. Positive `sat_lead_hours` means the satellite detection came first.
+- `fetch_wfigs_incidents(state="US-UT", start="2015-01-01", end_exclusive="2025-01-01", categories=("WF",), out_path=None, page_size=2000)` retrieves WFIGS incident records for the selected state, discovery-date range, and incident categories. `end_exclusive` is not included; `out_path`, when supplied, also saves the downloaded records as JSON.
+- `fetch_perimeters(bbox=UTAH_POLYGON.bounds, start_year=2015, end_year=2024, out_path=None, simplify_deg=0.0005, page_size=100)` retrieves fire perimeters within a bounding box and fire-year range. `bbox` is `(min_lon, min_lat, max_lon, max_lat)`; `out_path`, when supplied, also saves the GeoJSON.
 
 ## Summarize results
 
-- `wilson_interval(k, n, z=1.96)` returns lower and upper confidence bounds for a proportion.
-- `rate_table(df, by, flag="matched")` counts records and matches by group and computes rates and Wilson intervals.
-- `lead_time_table(df, by=None, col="sat_lead_hours")` summarizes satellite lead time overall or by group.
-- `recurring_hotspots(detections, ...)` identifies recurring detection cells.
-- `label_satellite_fires(fires, links, recurring_ids)` assigns project labels to satellite fires.
+- `wilson_interval(k, n, z=1.96)` returns lower and upper Wilson score bounds for a proportion. The default `z` gives a 95% interval.
+- `rate_table(df, by, flag="matched")` counts rows and rows where `flag` is true within each group in `by`; it returns `n`, `k`, `rate`, `lo`, and `hi` columns.
+- `lead_time_table(df, by=None, col="sat_lead_hours")` summarizes the median, quartiles, and satellite-first share for the lead-time column, overall or by groups in `by`.
+- `recurring_hotspots(detections, cell_km=0.75, min_years=3, min_days=8)` returns a table of grid cells and a Boolean Series marking detections in recurring cells. A cell is recurring when it has detections on at least `min_days` days across at least `min_years` years.
+- `label_satellite_fires(fires, wildfire_links, recurring_fire_ids=None, id_col="sat_fire_id")` returns a label for each satellite fire: wildfire record, recurring hot spot, single pixel, or unmatched.
 
 ## Geometry
 
-- `haversine_km(...)` calculates great-circle distance in kilometers.
-- `in_polygon(lon, lat, polygon=UTAH_POLYGON, buffer_deg=0.0)` identifies coordinates inside a polygon.
+- `haversine_km(lat1, lon1, lat2, lon2)` calculates great-circle distance in kilometers between points or arrays of points, using latitude and longitude in degrees.
 - `UTAH_POLYGON` is the project's Utah boundary geometry.
