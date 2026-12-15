@@ -14,10 +14,6 @@ Nothing here is a group decision unless it says so.
 - **Simplified analysis (group decision 2026-12-12, AJ):** wildfire records only, S-NPP only (the one satellite
   with all 10 years), satellite-first join only. Weather, prescribed burns, the original point join and the newer
   satellites (NOAA-20, MODIS) were dropped. See [the session note](records/sessions/2026-12-12-package-simplification.md).
-- **Working question on record (2026-10-29):** Are wildfires being discovered at smaller sizes over time, and how
-  might detection technology relate? The analysis measures *whether the satellite saw each fire* and
-  *satellite lead time* (official discovery − first satellite detection). The group should reword the question
-  to match (open question 1).
 
 ## How the join works (satellite-first)
 
@@ -57,11 +53,6 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 - S-NPP passes ~2x a day, so small, quickly contained fires are mostly invisible by design.
 - WFIGS and perimeters are requested live at build time, so a rebuild can differ slightly from the committed tables.
 
-## Open questions for the group
-
-1. Agree on wording for the project question so it reflects match status and lead time rather than a trend in discovery size.
-2. Confirm ownership of remaining review and release tasks.
-
 ## Next steps
 
 - [x] App on Streamlit Community Cloud: <https://firelink.streamlit.app/> (from `main`, `app/streamlit_app.py`;
@@ -71,12 +62,10 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 - [x] App V2 (2026-12-14, James with Claude): four story tabs (The short answer · When it helps · Explore a fire ·
       About the data), two sidebar filters, the "Ember" theme in `.streamlit/config.toml`, notebook charts redrawn in
       Altair. Design: `records/decisions/2026-12-14-app-v2-design.md`.
-- [x] Technical report draft merged to `main` (2026-12-14); final citations and consistency checks remain.
-- [ ] Reconcile report counts and match-method wording with the committed processed tables and package code; complete report citations.
+- [x] Technical report draft merged to `main` (2026-12-14); report counts, matching description, and source citations reconciled with the current package and data (2026-12-14).
 - [ ] Run the package install and tutorial from a fresh environment; update the tutorial's install tag and related package references to the final release.
 - [ ] Re-render the complete site and publish the current build to `gh-pages`.
-- [ ] Run the live build command (requires internet); fresh `uv sync` and `uv run pytest` passed in a new worktree on 2026-12-14 (19 tests).
-- [ ] Spot-check matches: perimeter-less fires with many pieces, recurring hot spots, and a sample of unmatched big fires.
+- [x] Live build completed with current WFIGS and perimeter sources on 2026-12-13; fresh `uv sync` and `uv run pytest` passed in a new worktree on 2026-12-14 (19 tests).
 - [ ] Tag the final release and identify its tag or commit in the final submission.
 - [ ] **Dec 16:** review the published site, verify access and links, then submit its URL.
 
