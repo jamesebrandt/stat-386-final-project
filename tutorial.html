@@ -218,15 +218,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="install-firelink-from-github" class="level2">
 <h2 class="anchored" data-anchor-id="install-firelink-from-github">2. Install Firelink from GitHub</h2>
 <p>Add the package from the project’s public GitHub repository:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> add <span class="st">"git+https://github.com/jamesebrandt/stat-386-final-project"</span> <span class="at">--tag</span> v0.1.0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><code>uv</code> fetches that tagged version of the repository, builds the package using its <code>pyproject.toml</code>, installs it in this project’s environment, and records the dependency in the project’s <code>pyproject.toml</code> and <code>uv.lock</code>. The repository name is <code>stat-386-final-project</code>; the Python package name used in imports is <code>firelink</code>. When a newer release is available, use its tag in place of <code>v0.1.0</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> add <span class="st">"git+https://github.com/jamesebrandt/stat-386-final-project"</span> <span class="at">--tag</span> v1.0.0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>uv</code> fetches the <code>v1.0.0</code> tag, builds the package using its <code>pyproject.toml</code>, installs it in this project’s environment, and records the dependency in the project’s <code>pyproject.toml</code> and <code>uv.lock</code>. The repository name is <code>stat-386-final-project</code>; the Python package name used in imports is <code>firelink</code>.</p>
 <p>You can check that the import works:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-c</span> <span class="st">"import firelink; print(firelink.__version__)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="build-the-analysis-tables" class="level2">
 <h2 class="anchored" data-anchor-id="build-the-analysis-tables">3. Build the analysis tables</h2>
 <p>Import the package using its Python name, <code>firelink</code>. <code>fl.build()</code> is a convenience function that runs several package steps: it reads the bundled FIRMS archive, requests WFIGS wildfire records and mapped fire perimeters, cleans the inputs, groups nearby satellite pixels into satellite fires, and matches those groups to incident records. You can also call the package functions for these steps individually when you want more control; see the <a href="./reference.html">package reference</a>.</p>
-<div id="1c773bdb" class="cell" data-execution_count="1">
+<div id="18c3bf48" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> firelink <span class="im">as</span> fl</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>tables <span class="op">=</span> fl.build()</span>
@@ -253,7 +253,7 @@ Records with a satellite match: 587</code></pre>
 <section id="calculate-match-rates-by-final-fire-size" class="level2">
 <h2 class="anchored" data-anchor-id="calculate-match-rates-by-final-fire-size">4. Calculate match rates by final fire size</h2>
 <p>The incident table has one row per WFIGS wildfire record. The match table has one row per incident and records whether a satellite fire was matched. Join them by <code>incident_id</code>, then ask Firelink for a rate table:</p>
-<div id="0541e7ab" class="cell" data-execution_count="2">
+<div id="64833263" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>by_size <span class="op">=</span> incidents.merge(</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    matches,</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    on<span class="op">=</span><span class="st">"incident_id"</span>,</span>
