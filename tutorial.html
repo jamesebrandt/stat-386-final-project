@@ -64,7 +64,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </style>
 
 
-<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="site_libs/quarto-nav/headroom.min.js"></script>
 <script src="site_libs/clipboard/clipboard.min.js"></script>
 <script src="site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -108,6 +108,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
 
 </head>
@@ -172,13 +175,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#goal" id="toc-goal" class="nav-link active" data-scroll-target="#goal">Goal</a></li>
-  <li><a href="#environment-setup-and-installation" id="toc-environment-setup-and-installation" class="nav-link" data-scroll-target="#environment-setup-and-installation">1. Environment Setup and Installation</a></li>
-  <li><a href="#import-firelink-and-load-data" id="toc-import-firelink-and-load-data" class="nav-link" data-scroll-target="#import-firelink-and-load-data">2. Import <code>firelink</code> and Load Data</a></li>
-  <li><a href="#cluster-pixels-into-satellite-fires" id="toc-cluster-pixels-into-satellite-fires" class="nav-link" data-scroll-target="#cluster-pixels-into-satellite-fires">3. Cluster Pixels into Satellite Fires</a></li>
-  <li><a href="#match-satellite-fires-to-incident-records" id="toc-match-satellite-fires-to-incident-records" class="nav-link" data-scroll-target="#match-satellite-fires-to-incident-records">4. Match Satellite Fires to Incident Records</a></li>
-  <li><a href="#summarize-detection-rates-and-lead-times" id="toc-summarize-detection-rates-and-lead-times" class="nav-link" data-scroll-target="#summarize-detection-rates-and-lead-times">5. Summarize Detection Rates and Lead Times</a></li>
-  <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps">Next Steps</a></li>
+  <li><a href="#start-in-a-python-project" id="toc-start-in-a-python-project" class="nav-link active" data-scroll-target="#start-in-a-python-project">1. Start in a Python project</a></li>
+  <li><a href="#install-firelink-from-github" id="toc-install-firelink-from-github" class="nav-link" data-scroll-target="#install-firelink-from-github">2. Install Firelink from GitHub</a></li>
+  <li><a href="#build-the-analysis-tables" id="toc-build-the-analysis-tables" class="nav-link" data-scroll-target="#build-the-analysis-tables">3. Build the analysis tables</a></li>
+  <li><a href="#calculate-match-rates-by-final-fire-size" id="toc-calculate-match-rates-by-final-fire-size" class="nav-link" data-scroll-target="#calculate-match-rates-by-final-fire-size">4. Calculate match rates by final fire size</a></li>
+  <li><a href="#where-to-explore-next" id="toc-where-to-explore-next" class="nav-link" data-scroll-target="#where-to-explore-next">Where to explore next</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/jamesebrandt/stat-386-final-project/blob/main/tutorial.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/jamesebrandt/stat-386-final-project/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -188,7 +189,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Package Tutorial</h1>
-<p class="subtitle lead">Installing firelink and linking satellite fire detections to wildfire records</p>
+<p class="subtitle lead">Install Firelink from GitHub and explore wildfire detection rates</p>
 </div>
 
 
@@ -205,70 +206,154 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<!-- Outline: When filling in this tutorial, convert the code snippets below to executable
-     `{python}` chunks and verify that `quarto render` runs cleanly from a fresh environment. -->
-<section id="goal" class="level2">
-<h2 class="anchored" data-anchor-id="goal">Goal</h2>
-<p>Walk through installing <code>firelink</code>, loading the Utah 2015–2024 wildfire and satellite detection tables, building satellite fires from individual FIRMS pixels, matching them to WFIGS incident records, and summarizing detection rates by fire size.</p>
+<p>Firelink connects NASA S-NPP satellite detections with official Utah wildfire records. In this walkthrough, you will install the package in a new Python project, build the analysis tables, and calculate how often a satellite fire was matched to a wildfire record in each final-size category.</p>
+<p>The build uses a bundled NASA FIRMS archive and requests current WFIGS incident and fire-perimeter data, so an internet connection is required. Since those online sources can change, results may differ slightly when you rebuild the tables later.</p>
+<section id="start-in-a-python-project" class="level2">
+<h2 class="anchored" data-anchor-id="start-in-a-python-project">1. Start in a Python project</h2>
+<p>Run the commands below from a project managed by <a href="https://docs.astral.sh/uv/">uv</a>. If you already have one, open a terminal in its folder. If not, create one like this:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> init wildfire-analysis</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> wildfire-analysis</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Install Git if it is not already available. This project is separate from the Firelink source repository; <code>uv add</code> will record Firelink as a dependency here.</p>
 </section>
-<section id="environment-setup-and-installation" class="level2">
-<h2 class="anchored" data-anchor-id="environment-setup-and-installation">1. Environment Setup and Installation</h2>
-<ul>
-<li>Prerequisites: Python <code>&gt;= 3.11</code> and <code>uv</code></li>
-<li>Clone the repository and install dependencies:
-<ul>
-<li><code>uv sync</code></li>
-</ul></li>
-<li>Optional: rebuild processed tables from raw/downloaded sources:
-<ul>
-<li><code>uv run firelink-build</code></li>
-</ul></li>
-</ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># [</span><span class="al">TBD</span><span class="co">: final verified installation commands]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="install-firelink-from-github" class="level2">
+<h2 class="anchored" data-anchor-id="install-firelink-from-github">2. Install Firelink from GitHub</h2>
+<p>Add the package from the project’s public GitHub repository:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> add <span class="st">"git+https://github.com/jamesebrandt/stat-386-final-project"</span> <span class="at">--tag</span> v0.1.0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>uv</code> fetches that tagged version of the repository, builds the package using its <code>pyproject.toml</code>, installs it in this project’s environment, and records the dependency in the project’s <code>pyproject.toml</code> and <code>uv.lock</code>. The repository name is <code>stat-386-final-project</code>; the Python package name used in imports is <code>firelink</code>. When a newer release is available, use its tag in place of <code>v0.1.0</code>.</p>
+<p>You can check that the import works:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-c</span> <span class="st">"import firelink; print(firelink.__version__)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="import-firelink-and-load-data" class="level2">
-<h2 class="anchored" data-anchor-id="import-firelink-and-load-data">2. Import <code>firelink</code> and Load Data</h2>
-<ul>
-<li>Import <code>firelink as fl</code></li>
-<li>Option A: Load pre-built tables via <code>fl.load_processed()</code></li>
-<li>Option B: Load and clean raw files directly with <code>fl.load_wfigs_json()</code>, <code>fl.clean_incidents()</code>, <code>fl.load_firms()</code>, and <code>fl.clean_detections()</code></li>
-</ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># [</span><span class="al">TBD</span><span class="co">: executable {python} chunk loading incidents and S-NPP detections]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="build-the-analysis-tables" class="level2">
+<h2 class="anchored" data-anchor-id="build-the-analysis-tables">3. Build the analysis tables</h2>
+<p>Import the package using its Python name, <code>firelink</code>. <code>fl.build()</code> is a convenience function that runs several package steps: it reads the bundled FIRMS archive, requests WFIGS wildfire records and mapped fire perimeters, cleans the inputs, groups nearby satellite pixels into satellite fires, and matches those groups to incident records. You can also call the package functions for these steps individually when you want more control; see the <a href="./reference.html">package reference</a>.</p>
+<div id="1c773bdb" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> firelink <span class="im">as</span> fl</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>tables <span class="op">=</span> fl.build()</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>incidents <span class="op">=</span> tables[<span class="st">"incidents"</span>]</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>matches <span class="op">=</span> tables[<span class="st">"incident_matches"</span>]</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Wildfire records: </span><span class="sc">{</span><span class="bu">len</span>(incidents)<span class="sc">:,}</span><span class="ss">"</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Records with a satellite match: </span><span class="sc">{</span>matches[<span class="st">'matched'</span>]<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[firelink] requesting WFIGS wildfire records
+[firelink] requesting fire perimeters
+[firelink] cleaning incidents
+[firelink] cleaning detections
+[firelink] building satellite fires
+[firelink] matching
+[firelink] snpp: 587 of 11,419 records matched
+[firelink] done
+Wildfire records: 11,419
+Records with a satellite match: 587</code></pre>
+</div>
+</div>
+<p><code>tables</code> is a dictionary. Its values include pandas DataFrames such as <code>incidents</code>, <code>detections</code>, <code>sat_fires_snpp</code>, and <code>incident_matches</code>, plus perimeter GeoJSON under <code>perimeters</code>. The build returns these in memory; it does not write files unless you pass an <code>output_dir</code>.</p>
 </section>
-<section id="cluster-pixels-into-satellite-fires" class="level2">
-<h2 class="anchored" data-anchor-id="cluster-pixels-into-satellite-fires">3. Cluster Pixels into Satellite Fires</h2>
+<section id="calculate-match-rates-by-final-fire-size" class="level2">
+<h2 class="anchored" data-anchor-id="calculate-match-rates-by-final-fire-size">4. Calculate match rates by final fire size</h2>
+<p>The incident table has one row per WFIGS wildfire record. The match table has one row per incident and records whether a satellite fire was matched. Join them by <code>incident_id</code>, then ask Firelink for a rate table:</p>
+<div id="0541e7ab" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>by_size <span class="op">=</span> incidents.merge(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    matches,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    on<span class="op">=</span><span class="st">"incident_id"</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    validate<span class="op">=</span><span class="st">"one_to_one"</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Exclude records whose final reported size is missing from the size comparison.</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>by_size_known <span class="op">=</span> by_size.dropna(subset<span class="op">=</span>[<span class="st">"size_class"</span>])</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>rates <span class="op">=</span> fl.rate_table(by_size_known, <span class="st">"size_class"</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>rates[[<span class="st">"n"</span>, <span class="st">"k"</span>, <span class="st">"rate"</span>, <span class="st">"lo"</span>, <span class="st">"hi"</span>]]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">n</th>
+<th data-quarto-table-cell-role="th">k</th>
+<th data-quarto-table-cell-role="th">rate</th>
+<th data-quarto-table-cell-role="th">lo</th>
+<th data-quarto-table-cell-role="th">hi</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">size_class</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">≤0.25 ac</th>
+<td>7370</td>
+<td>39</td>
+<td>0.005292</td>
+<td>0.003874</td>
+<td>0.007225</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">0.25–1 ac</th>
+<td>1504</td>
+<td>19</td>
+<td>0.012633</td>
+<td>0.008102</td>
+<td>0.019647</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1–10 ac</th>
+<td>1431</td>
+<td>113</td>
+<td>0.078966</td>
+<td>0.066093</td>
+<td>0.094093</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">10–100 ac</th>
+<td>586</td>
+<td>132</td>
+<td>0.225256</td>
+<td>0.193284</td>
+<td>0.260806</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">100–1,000 ac</th>
+<td>292</td>
+<td>160</td>
+<td>0.547945</td>
+<td>0.490605</td>
+<td>0.604040</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1,000+ ac</th>
+<td>141</td>
+<td>123</td>
+<td>0.872340</td>
+<td>0.807228</td>
+<td>0.917702</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The output has one row per size category:</p>
 <ul>
-<li>Filter detections to vegetation fires (<code>type == 0</code>)</li>
-<li>Call <code>fl.build_satellite_fires(...)</code> to group nearby detections in space and time</li>
-<li>Inspect the resulting <code>sat_fires</code> summary table (pixel count, max FRP, first/last detection UTC)</li>
+<li><code>n</code> is the number of wildfire records in the category.</li>
+<li><code>k</code> is the number with a matched satellite fire.</li>
+<li><code>rate</code> is <code>k / n</code>.</li>
+<li><code>lo</code> and <code>hi</code> are the lower and upper bounds of a 95% Wilson interval for that rate.</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># [</span><span class="al">TBD</span><span class="co">: executable {python} chunk running build_satellite_fires]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>These categories use <code>final_acres</code>, the final reported fire size. They do not represent a fire’s size when it was first reported. The comparison describes how often the satellite matched records of different final sizes.</p>
 </section>
-<section id="match-satellite-fires-to-incident-records" class="level2">
-<h2 class="anchored" data-anchor-id="match-satellite-fires-to-incident-records">4. Match Satellite Fires to Incident Records</h2>
-<ul>
-<li>Load or pass perimeters (<code>fl.perimeters_by_incident(...)</code>)</li>
-<li>Call <code>fl.match_fires_to_incidents(fires, detections, incidents, ...)</code></li>
-<li>Explain the <code>sat_lead_hours</code> sign convention (<code>discovery_utc - first_sat_utc</code>; positive = satellite detected first)</li>
-</ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># [</span><span class="al">TBD</span><span class="co">: executable {python} chunk matching satellite fires to WFIGS incidents]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="summarize-detection-rates-and-lead-times" class="level2">
-<h2 class="anchored" data-anchor-id="summarize-detection-rates-and-lead-times">5. Summarize Detection Rates and Lead Times</h2>
-<ul>
-<li>Compute detection rates by <code>size_class</code> using <code>fl.rate_table(...)</code> (with Wilson confidence intervals)</li>
-<li>Compute lead-time summaries using <code>fl.lead_time_table(...)</code></li>
-<li>Render a quick summary table or plot of detection rate by final fire size</li>
-</ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># [</span><span class="al">TBD</span><span class="co">: executable {python} chunk computing and displaying summary table/figure]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="next-steps" class="level2">
-<h2 class="anchored" data-anchor-id="next-steps">Next Steps</h2>
-<ul>
-<li>Compare S-NPP-only vs.&nbsp;all-satellite (<code>sat_fires_multi</code>) or <code>fl.point_match(...)</code></li>
-<li>Explore individual matched and unmatched fires in the <a href="https://firelink.streamlit.app/">Streamlit App</a></li>
-<li>Browse all functions in the <a href="./reference.html">Package Reference</a></li>
-</ul>
+<section id="where-to-explore-next" class="level2">
+<h2 class="anchored" data-anchor-id="where-to-explore-next">Where to explore next</h2>
+<p>Firelink can also summarize whether satellite detections came before or after official discovery, group detections into satellite fires, identify places with recurring hot spots, and show how satellite fires were linked to wildfire records. The <a href="./reference.html">package reference</a> describes the functions and assumptions for these analyses.</p>
 
 
 </section>

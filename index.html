@@ -138,9 +138,9 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
-  <li><a href="#quick-navigation" id="toc-quick-navigation" class="nav-link" data-scroll-target="#quick-navigation">Quick Navigation</a></li>
-  <li><a href="#key-highlights" id="toc-key-highlights" class="nav-link" data-scroll-target="#key-highlights">Key Highlights</a></li>
-  <li><a href="#project-architecture" id="toc-project-architecture" class="nav-link" data-scroll-target="#project-architecture">Project Architecture</a></li>
+  <li><a href="#findings-at-a-glance" id="toc-findings-at-a-glance" class="nav-link" data-scroll-target="#findings-at-a-glance">Findings at a glance</a></li>
+  <li><a href="#explore-the-project" id="toc-explore-the-project" class="nav-link" data-scroll-target="#explore-the-project">Explore the project</a></li>
+  <li><a href="#how-it-fits-together" id="toc-how-it-fits-together" class="nav-link" data-scroll-target="#how-it-fits-together">How it fits together</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/jamesebrandt/stat-386-final-project/blob/main/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/jamesebrandt/stat-386-final-project/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -150,7 +150,7 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Firelink: Utah Wildfires &amp; Satellite Detection (2015–2024)</h1>
-<p class="subtitle lead">Linking NASA FIRMS active-fire detections to official NIFC WFIGS wildfire records</p>
+<p class="subtitle lead">Comparing NASA FIRMS detections with official NIFC WFIGS wildfire records</p>
 </div>
 
 
@@ -169,41 +169,31 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="overview" class="level2">
 <h2 class="anchored" data-anchor-id="overview">Overview</h2>
-<!-- Outline: 1–2 paragraphs introducing the motivating question, Utah 2015–2024 scope, and why comparing satellite detections against official discovery records matters. -->
+<p>Firelink compares Utah wildfire records from 2015–2024 with thermal detections from NASA’s S-NPP satellite. We group nearby detections into satellite fires, match those groups to official incident records, and examine how match rates vary by final reported fire size and when satellite detections occur relative to official discovery.</p>
+<p>The results describe matches under our spatial and timing rules. They do not confirm that every detection is a wildfire, or that every unmatched incident went unseen by all satellites.</p>
+</section>
+<section id="findings-at-a-glance" class="level2">
+<h2 class="anchored" data-anchor-id="findings-at-a-glance">Findings at a glance</h2>
 <ul>
-<li><strong>Motivating question:</strong> Which wildfires do polar-orbiting satellites see, and how early do they detect them relative to official incident discovery? <code>[TBD: finalize group wording]</code></li>
-<li><strong>Scope:</strong> Utah wildfire (<code>WF</code>) and prescribed-burn (<code>RX</code>) incident records from NIFC WFIGS joined to NASA FIRMS active-fire detections (2015–2024), using the satellite-first S-NPP join as the primary analysis.</li>
+<li><strong>587 of 11,419 wildfire records (5.1%)</strong> had a matched satellite fire.</li>
+<li>Match rates increased with final reported fire size: <strong>0.5%</strong> for fires of 0.25 acres or less and <strong>87%</strong> for fires over 1,000 acres.</li>
+<li>For matched incidents, the satellite detection came first <strong>18.6%</strong> of the time; median lead time was <strong>−1.8 hours</strong>.</li>
 </ul>
 </section>
-<section id="quick-navigation" class="level2">
-<h2 class="anchored" data-anchor-id="quick-navigation">Quick Navigation</h2>
-<!-- Outline: Keep prominent links to all required deliverables from the project instructions. -->
+<section id="explore-the-project" class="level2">
+<h2 class="anchored" data-anchor-id="explore-the-project">Explore the project</h2>
 <ul>
-<li><a href="./report.html">Technical Report</a> — Motivating question, custom dataset, exploratory analysis, findings, limitations, and team/AI disclosures.</li>
-<li><a href="./tutorial.html">Tutorial</a> — Step-by-step executed walkthrough of installing <code>firelink</code> and running a core workflow.</li>
-<li><a href="./reference.html">Package Reference</a> — User-facing documentation for the <code>firelink</code> Python package and <code>firelink-build</code> CLI.</li>
-<li><a href="https://firelink.streamlit.app/">Interactive Streamlit App</a> — Explore matched fires, detection rates, lead times, and individual incidents interactively.</li>
-<li><a href="https://github.com/jamesebrandt/stat-386-final-project/blob/main/data/README.md">Dataset &amp; Data Dictionary</a> — Raw sources, processed tables, and one-command rebuild instructions.</li>
-<li><a href="https://github.com/jamesebrandt/stat-386-final-project">GitHub Repository</a> — Source code, notebooks, tests, and decision records.</li>
+<li><a href="./report.html">Technical Report</a> — Data, methods, findings, limitations, and next steps.</li>
+<li><a href="./tutorial.html">Tutorial</a> — Install Firelink and build the analysis tables.</li>
+<li><a href="./reference.html">Package Reference</a> — Functions, parameters, and assumptions.</li>
+<li><a href="https://firelink.streamlit.app/">Interactive App</a> — Explore detection rates, lead times, and individual incidents.</li>
+<li><a href="https://github.com/jamesebrandt/stat-386-final-project/blob/main/data/README.md">Dataset and Data Dictionary</a> — Sources, prepared tables, and rebuild instructions.</li>
+<li><a href="https://github.com/jamesebrandt/stat-386-final-project">GitHub Repository</a> — Source code, notebooks, and project records.</li>
 </ul>
 </section>
-<section id="key-highlights" class="level2">
-<h2 class="anchored" data-anchor-id="key-highlights">Key Highlights</h2>
-<!-- Outline: 3–4 headline takeaways once final numbers and wording are verified. -->
-<ul>
-<li><strong>Fire size dominates detection:</strong> <code>[TBD: summarize detection rates by final fire size]</code></li>
-<li><strong>Lead time vs.&nbsp;human reporting:</strong> <code>[TBD: summarize median satellite lead time and time-of-day patterns]</code></li>
-<li><strong>Multi-satellite &amp; unmatched detections:</strong> <code>[TBD: summarize NOAA-20/MODIS additions and recurring hot spots]</code></li>
-</ul>
-</section>
-<section id="project-architecture" class="level2">
-<h2 class="anchored" data-anchor-id="project-architecture">Project Architecture</h2>
-<!-- Outline: Briefly explain how the pieces connect (acquire/clean/match package -> processed parquet tables -> Streamlit app & Quarto report). -->
-<ul>
-<li><code>firelink</code> Python package (<code>src/firelink/</code>)</li>
-<li>Processed dataset (<code>data/processed/</code>) rebuilt via <code>uv run firelink-build</code></li>
-<li>Hosted explorer (<code>app/streamlit_app.py</code>)</li>
-</ul>
+<section id="how-it-fits-together" class="level2">
+<h2 class="anchored" data-anchor-id="how-it-fits-together">How it fits together</h2>
+<p>The <code>firelink</code> package acquires and prepares source data, groups satellite detections, and matches them to WFIGS incidents. The resulting tables support the technical report and the interactive app.</p>
 
 
 </section>
