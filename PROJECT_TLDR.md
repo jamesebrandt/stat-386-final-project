@@ -1,6 +1,6 @@
 # Project TLDR
 
-**TL;DR:** Utah wildfires 2015–2024: we build "satellite fires" from NASA FIRMS S-NPP heat pixels, match them to the official WFIGS wildfire records, and ask which fires the satellite sees and how early. Package, data, EDA and the app ([firelink.streamlit.app](https://firelink.streamlit.app/)) exist; the report, tutorial and final site are being finished (due Dec 16).
+**TL;DR:** Firelink compares Utah WFIGS wildfire records from 2015–2024 with NASA FIRMS S-NPP detections, grouping pixels into satellite fires and matching them to records. The package, analysis, report draft, tutorial, and Streamlit app are in place; final package and published-site checks remain before the Dec 16 submission.
 
 Last updated: 2026-12-14. Rules for changes and merging: `AGENTS.md`.
 Group: James Brandt, AJ Lapicola, Jeremy Ng. Proposal: [Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0) (group members only).
@@ -59,8 +59,8 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 
 ## Open questions for the group
 
-1. Reword the working question to match what we measure (seen or not, lead time)? Needs group agreement.
-2. Division of the last work through Dec 16 (see next steps).
+1. Agree on wording for the project question so it reflects match status and lead time rather than a trend in discovery size.
+2. Confirm ownership of remaining review and release tasks.
 
 ## Next steps
 
@@ -71,16 +71,14 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 - [x] App V2 (2026-12-14, James with Claude): four story tabs (The short answer · When it helps · Explore a fire ·
       About the data), two sidebar filters, the "Ember" theme in `.streamlit/config.toml`, notebook charts redrawn in
       Altair. Design: `records/decisions/2026-12-14-app-v2-design.md`.
-- [x] GitHub Pages turned on (2026-12-14): source `gh-pages` branch, `/ (root)`, at
-      <https://jamesebrandt.github.io/stat-386-final-project/>. The branch still holds the Dec 11 outline build.
-- [ ] Technical report (Jeremy, branch `write-technical-report`): update counts to the Dec 13 rebuild, fill in
-      references and the contribution/AI section, merge.
-- [ ] Package reference and executed tutorial (AJ), then re-render the site and publish it to `gh-pages`.
-- [ ] Fresh-environment check: `uv sync` and `uv run pytest` passed in a new worktree on 2026-12-14 (19 tests);
-      `uv run firelink-build` (needs internet) and the tutorial walkthrough are still to do.
-- [ ] Spot-check matches: perimeter-less fires with many pieces, recurring hot spots, a sample of unmatched big fires.
-- [ ] Tag the final release after the report merges (v0.1.0 predates it).
-- [ ] **Dec 16:** click every link on the live site, then submit the website URL.
+- [x] Technical report draft merged to `main` (2026-12-14); final citations and consistency checks remain.
+- [ ] Reconcile report counts and match-method wording with the committed processed tables and package code; complete report citations.
+- [ ] Run the package install and tutorial from a fresh environment; update the tutorial's install tag and related package references to the final release.
+- [ ] Re-render the complete site and publish the current build to `gh-pages`.
+- [ ] Run the live build command (requires internet); fresh `uv sync` and `uv run pytest` passed in a new worktree on 2026-12-14 (19 tests).
+- [ ] Spot-check matches: perimeter-less fires with many pieces, recurring hot spots, and a sample of unmatched big fires.
+- [ ] Tag the final release and identify its tag or commit in the final submission.
+- [ ] **Dec 16:** review the published site, verify access and links, then submit its URL.
 
 ## Where things are
 

@@ -1,8 +1,6 @@
 # Data
 
-**TL;DR:** The FIRMS JSON archive is bundled with `firelink`; build requests current WFIGS and perimeter data, returns DataFrames, and saves Parquet only when given an output folder.
-
-Scope: Utah, 2015–2024. Sources were accessed on 2026-12-08 unless noted.
+Scope: Utah, 2015–2024. The committed FIRMS archive was added on 2026-12-01. WFIGS incidents and perimeters were requested live for the 2026-12-13 rebuild; later rebuilds may return updated records.
 
 ## Rebuild
 
@@ -24,16 +22,33 @@ The CLI equivalent is `uv run firelink-build --output-dir results`.
 | `src/firelink/data/fire_archive_SV-C2_858649.json` | yes | Package copy of the FIRMS archive, included in built distributions. |
 | `processed/` | yes | Project's saved analysis tables used by the app and notebooks; a package user's build does not write here automatically. |
 
+The raw archive and prepared tables are available in the repository's [`data/` folder](https://github.com/jamesebrandt/stat-386-final-project/tree/main/data); the table files are in [`data/processed/`](https://github.com/jamesebrandt/stat-386-final-project/tree/main/data/processed). The raw FIRMS archive is also duplicated under `src/firelink/data/` so an installed package can build without a separate satellite-data download.
+
 ## Sources
 
-| Source | What we use | Link |
+| Source | What we use and acquisition | Link |
 |---|---|---|
-| NIFC WFIGS Incident Locations | Utah wildfire (`WF`) records, 2015–2024 | [FeatureServer](https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations/FeatureServer/0) |
-| NIFC InterAgency Fire Perimeter History | Final mapped perimeters, linked to WFIGS by IRWIN ID | [FeatureServer](https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/InterAgencyFirePerimeterHistory_All_Years_View/FeatureServer/0) |
-| NASA FIRMS | VIIRS S-NPP active-fire pixels from AJ's committed archive above | [firms.modaps.eosdis.nasa.gov](https://firms.modaps.eosdis.nasa.gov/) |
+| NIFC WFIGS Incident Locations | Utah wildfire (`WF`) records with discovery dates from 2015-01-01 through 2024-12-31; requested by `firelink` during each build. Latest committed-table rebuild: 2026-12-13. | [FeatureServer](https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations/FeatureServer/0) |
+| NIFC InterAgency Fire Perimeter History | Mapped perimeters for the study years, linked to incidents by IRWIN ID; requested by `firelink` during each build. Latest committed-table rebuild: 2026-12-13. | [FeatureServer](https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/InterAgencyFirePerimeterHistory_All_Years_View/FeatureServer/0) |
+| NASA FIRMS | Suomi NPP VIIRS 375 m standard Collection 2 archive, requested for Utah from 2015-01-01 through 2025-01-01 (end date excluded), JSON format; downloaded and added to the repository on 2026-12-01. | [FIRMS download tool](https://firms.modaps.eosdis.nasa.gov/download/) |
 
-All three are public US government data with no key needed. To do: copy each provider's preferred
-citation text into the report.
+The sources are publicly accessible without an API key in this workflow. The following citations identify the datasets used in this repository; the WFIGS and perimeter services are live and may change after the recorded retrieval date.
+
+## Source citations
+
+- National Interagency Fire Center (NIFC). *WFIGS Incident Locations*, FeatureServer layer 0. Utah wildfire incident records retrieved 2026-12-13. [Dataset service](https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations/FeatureServer/0).
+- National Interagency Fire Center (NIFC). *InterAgency Fire Perimeter History*, FeatureServer layer 0. Utah fire perimeters retrieved 2026-12-13. [Dataset service](https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/InterAgencyFirePerimeterHistory_All_Years_View/FeatureServer/0).
+- NASA Fire Information for Resource Management System (FIRMS). *Suomi NPP VIIRS 375 m Active Fire/Hotspot Data, Collection 2, standard archive*, request 858649; Utah; 2015-01-01 through 2025-01-01 (end date excluded); JSON download added 2026-12-01. [FIRMS archive download tool](https://firms.modaps.eosdis.nasa.gov/download/).
+
+## Curation and coverage
+
+- WFIGS requests use Utah (`US-UT`), wildfire category (`WF`), and a discovery-date interval with an exclusive end of 2025-01-01. Cleaning drops records without coordinates or a discovery time and keeps the first record for each duplicate IRWIN ID. The resulting table contains 11,419 records.
+- The FIRMS request is already limited to Utah. Cleaning standardizes timestamps to UTC, derives local time fields in `America/Denver`, and retains the selected local years 2015–2024. The source archive has 56,263 rows; the prepared `detections.parquet` has 56,261 because the build filters to those local years. These counts refer to rows, not confirmed fires.
+- `IncidentSize` is final reported acreage; it is not fire size at first report. `DiscoveryAcres` is retained in the incident table but not used in the analysis because it often contains software defaults.
+- A detection is a satellite pixel, an incident is a WFIGS record, and a satellite fire is a group of vegetation-fire pixels linked within 1.5 km and 72 hours. See the [package code](../src/firelink/) and [technical report](https://jamesebrandt.github.io/stat-386-final-project/report.html) for full cleaning, matching, limitations, and interpretation.
+
+The analysis uses public incident and thermal-detection data and does not include personal information. Matches and recurring-hot-spot labels are rule-based interpretations; they are not field verification.
+S-NPP observes Utah only during satellite overpasses, roughly twice daily, so small or short-lived fires may not be observed. An unmatched record does not establish that no satellite detected the fire.
 
 ## Processed tables (`data/processed/`)
 
