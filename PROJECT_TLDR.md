@@ -1,6 +1,6 @@
 # Project TLDR
 
-**TL;DR:** Utah wildfires 2015–2024: we build "satellite fires" from NASA FIRMS S-NPP heat pixels, match them to the official WFIGS wildfire records, and ask which fires the satellite sees and how early. Package, data, EDA and the app ([firelink.streamlit.app](https://firelink.streamlit.app/)) exist; the report, tutorial and final site are being finished (due Dec 16).
+**TL;DR:** Firelink compares Utah WFIGS wildfire records from 2015–2024 with NASA FIRMS S-NPP detections, grouping pixels into satellite fires and matching them to records. The package, analysis, report draft, tutorial, and Streamlit app are in place; final package and published-site checks remain before the Dec 16 submission.
 
 Last updated: 2026-12-14. Rules for changes and merging: `AGENTS.md`.
 Group: James Brandt, AJ Lapicola, Jeremy Ng. Proposal: [Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0) (group members only).
@@ -14,10 +14,6 @@ Nothing here is a group decision unless it says so.
 - **Simplified analysis (group decision 2026-12-12, AJ):** wildfire records only, S-NPP only (the one satellite
   with all 10 years), satellite-first join only. Weather, prescribed burns, the original point join and the newer
   satellites (NOAA-20, MODIS) were dropped. See [the session note](records/sessions/2026-12-12-package-simplification.md).
-- **Working question on record (2026-10-29):** Are wildfires being discovered at smaller sizes over time, and how
-  might detection technology relate? The analysis measures *whether the satellite saw each fire* and
-  *satellite lead time* (official discovery − first satellite detection). The group should reword the question
-  to match (open question 1).
 
 ## How the join works (satellite-first)
 
@@ -57,11 +53,6 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 - S-NPP passes ~2x a day, so small, quickly contained fires are mostly invisible by design.
 - WFIGS and perimeters are requested live at build time, so a rebuild can differ slightly from the committed tables.
 
-## Open questions for the group
-
-1. Reword the working question to match what we measure (seen or not, lead time)? Needs group agreement.
-2. Division of the last work through Dec 16 (see next steps).
-
 ## Next steps
 
 - [x] App on Streamlit Community Cloud: <https://firelink.streamlit.app/> (from `main`, `app/streamlit_app.py`;
@@ -71,16 +62,13 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 - [x] App V2 (2026-12-14, James with Claude): four story tabs (The short answer · When it helps · Explore a fire ·
       About the data), two sidebar filters, the "Ember" theme in `.streamlit/config.toml`, notebook charts redrawn in
       Altair. Design: `records/decisions/2026-12-14-app-v2-design.md`.
-- [x] GitHub Pages turned on (2026-12-14): source `gh-pages` branch, `/ (root)`, at
-      <https://jamesebrandt.github.io/stat-386-final-project/>. The branch still holds the Dec 11 outline build.
-- [ ] Technical report (Jeremy, branch `write-technical-report`): update counts to the Dec 13 rebuild, fill in
-      references and the contribution/AI section, merge.
-- [ ] Package reference and executed tutorial (AJ), then re-render the site and publish it to `gh-pages`.
-- [ ] Fresh-environment check: `uv sync` and `uv run pytest` passed in a new worktree on 2026-12-14 (19 tests);
-      `uv run firelink-build` (needs internet) and the tutorial walkthrough are still to do.
-- [ ] Spot-check matches: perimeter-less fires with many pieces, recurring hot spots, a sample of unmatched big fires.
-- [ ] Tag the final release after the report merges (v0.1.0 predates it).
-- [ ] **Dec 16:** click every link on the live site, then submit the website URL.
+- [x] Technical report draft merged to `main` (2026-12-14); report counts, matching description, and source citations reconciled with the current package and data (2026-12-14).
+- [x] Fresh-folder package install and tutorial walkthrough completed successfully (AJ, 2026-12-14).
+- [ ] Update the tutorial's install tag and related package references to the final release, then verify the tagged install.
+- [ ] Re-render the complete site and publish the current build to `gh-pages`.
+- [x] Live build completed with current WFIGS and perimeter sources on 2026-12-13; fresh `uv sync` and `uv run pytest` passed in a new worktree on 2026-12-14 (19 tests).
+- [ ] Tag the final release and identify its tag or commit in the final submission.
+- [ ] **Dec 16:** review the published site, verify access and links, then submit its URL.
 
 ## Where things are
 
