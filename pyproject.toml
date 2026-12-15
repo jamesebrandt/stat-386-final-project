@@ -1,6 +1,6 @@
 [project]
 name = "firelink"
-version = "0.1.0"
+version = "1.0.0"
 description = "Link NASA FIRMS satellite fire detections to wildfire incident records (built for Utah, 2015-2024)."
 readme = "README.md"
 requires-python = ">=3.11"

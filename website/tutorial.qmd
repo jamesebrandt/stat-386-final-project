@@ -23,10 +23,10 @@ Install Git if it is not already available. This project is separate from the Fi
 Add the package from the project's public GitHub repository:
 
 ```bash
-uv add "git+https://github.com/jamesebrandt/stat-386-final-project" --tag v0.1.0
+uv add "git+https://github.com/jamesebrandt/stat-386-final-project" --tag v1.0.0
 ```
 
-`uv` fetches that tagged version of the repository, builds the package using its `pyproject.toml`, installs it in this project's environment, and records the dependency in the project's `pyproject.toml` and `uv.lock`. The repository name is `stat-386-final-project`; the Python package name used in imports is `firelink`. When a newer release is available, use its tag in place of `v0.1.0`.
+`uv` fetches the `v1.0.0` tag, builds the package using its `pyproject.toml`, installs it in this project's environment, and records the dependency in the project's `pyproject.toml` and `uv.lock`. The repository name is `stat-386-final-project`; the Python package name used in imports is `firelink`.
 
 You can check that the import works:
 

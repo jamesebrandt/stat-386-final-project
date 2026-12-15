@@ -33,7 +33,7 @@ from .geo import UTAH_POLYGON, haversine_km
 from .match import match_fires_to_incidents, perimeters_by_incident
 from .build import build
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 __all__ = [
     "SIZE_LABELS", "UTAH_POLYGON", "build_satellite_fires", "clean_detections", "clean_incidents",
