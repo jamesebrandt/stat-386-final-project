@@ -5,6 +5,7 @@ website:
   title: "Firelink: Utah Wildfires & Satellites"
   site-url: "https://jamesebrandt.github.io/stat-386-final-project/"
   repo-url: "https://github.com/jamesebrandt/stat-386-final-project"
+  repo-subdir: website
   repo-actions: [source, issue]
   navbar:
     left:
