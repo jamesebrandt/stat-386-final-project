@@ -1,124 +1,5 @@
 [
   {
-    "objectID": "tutorial.html",
-    "href": "tutorial.html",
-    "title": "Package Tutorial",
-    "section": "",
-    "text": "Firelink connects NASA S-NPP satellite detections with official Utah wildfire records. In this walkthrough, you will install the package in a new Python project, build the analysis tables, and calculate how often a satellite fire was matched to a wildfire record in each final-size category.\nThe build uses a bundled NASA FIRMS archive and requests current WFIGS incident and fire-perimeter data, so an internet connection is required. Since those online sources can change, results may differ slightly when you rebuild the tables later."
-  },
-  {
-    "objectID": "tutorial.html#start-in-a-python-project",
-    "href": "tutorial.html#start-in-a-python-project",
-    "title": "Package Tutorial",
-    "section": "1. Start in a Python project",
-    "text": "1. Start in a Python project\nRun the commands below from a project managed by uv. If you already have one, open a terminal in its folder. If not, create one like this:\nuv init wildfire-analysis\ncd wildfire-analysis\nInstall Git if it is not already available. This project is separate from the Firelink source repository; uv add will record Firelink as a dependency here."
-  },
-  {
-    "objectID": "tutorial.html#install-firelink-from-github",
-    "href": "tutorial.html#install-firelink-from-github",
-    "title": "Package Tutorial",
-    "section": "2. Install Firelink from GitHub",
-    "text": "2. Install Firelink from GitHub\nAdd the package from the project’s public GitHub repository:\nuv add \"git+https://github.com/jamesebrandt/stat-386-final-project\" --tag v1.0.0\nuv fetches the v1.0.0 tag, builds the package using its pyproject.toml, installs it in this project’s environment, and records the dependency in the project’s pyproject.toml and uv.lock. The repository name is stat-386-final-project; the Python package name used in imports is firelink.\nYou can check that the import works:\nuv run python -c \"import firelink; print(firelink.__version__)\""
-  },
-  {
-    "objectID": "tutorial.html#build-the-analysis-tables",
-    "href": "tutorial.html#build-the-analysis-tables",
-    "title": "Package Tutorial",
-    "section": "3. Build the analysis tables",
-    "text": "3. Build the analysis tables\nImport the package using its Python name, firelink. fl.build() is a convenience function that runs several package steps: it reads the bundled FIRMS archive, requests WFIGS wildfire records and mapped fire perimeters, cleans the inputs, groups nearby satellite pixels into satellite fires, and matches those groups to incident records. You can also call the package functions for these steps individually when you want more control; see the package reference.\n\nimport firelink as fl\n\ntables = fl.build()\nincidents = tables[\"incidents\"]\nmatches = tables[\"incident_matches\"]\n\nprint(f\"Wildfire records: {len(incidents):,}\")\nprint(f\"Records with a satellite match: {matches['matched'].sum():,}\")\n\n[firelink] requesting WFIGS wildfire records\n[firelink] requesting fire perimeters\n[firelink] cleaning incidents\n[firelink] cleaning detections\n[firelink] building satellite fires\n[firelink] matching\n[firelink] snpp: 587 of 11,419 records matched\n[firelink] done\nWildfire records: 11,419\nRecords with a satellite match: 587\n\n\ntables is a dictionary. Its values include pandas DataFrames such as incidents, detections, sat_fires_snpp, and incident_matches, plus perimeter GeoJSON under perimeters. The build returns these in memory; it does not write files unless you pass an output_dir."
-  },
-  {
-    "objectID": "tutorial.html#calculate-match-rates-by-final-fire-size",
-    "href": "tutorial.html#calculate-match-rates-by-final-fire-size",
-    "title": "Package Tutorial",
-    "section": "4. Calculate match rates by final fire size",
-    "text": "4. Calculate match rates by final fire size\nThe incident table has one row per WFIGS wildfire record. The match table has one row per incident and records whether a satellite fire was matched. Join them by incident_id, then ask Firelink for a rate table:\n\nby_size = incidents.merge(\n    matches,\n    on=\"incident_id\",\n    validate=\"one_to_one\",\n)\n\n# Exclude records whose final reported size is missing from the size comparison.\nby_size_known = by_size.dropna(subset=[\"size_class\"])\nrates = fl.rate_table(by_size_known, \"size_class\")\nrates[[\"n\", \"k\", \"rate\", \"lo\", \"hi\"]]\n\n\n\n\n\n\n\n\nn\nk\nrate\nlo\nhi\n\n\nsize_class\n\n\n\n\n\n\n\n\n\n≤0.25 ac\n7370\n39\n0.005292\n0.003874\n0.007225\n\n\n0.25–1 ac\n1504\n19\n0.012633\n0.008102\n0.019647\n\n\n1–10 ac\n1431\n113\n0.078966\n0.066093\n0.094093\n\n\n10–100 ac\n586\n132\n0.225256\n0.193284\n0.260806\n\n\n100–1,000 ac\n292\n160\n0.547945\n0.490605\n0.604040\n\n\n1,000+ ac\n141\n123\n0.872340\n0.807228\n0.917702\n\n\n\n\n\n\n\nThe output has one row per size category:\n\nn is the number of wildfire records in the category.\nk is the number with a matched satellite fire.\nrate is k / n.\nlo and hi are the lower and upper bounds of a 95% Wilson interval for that rate.\n\nThese categories use final_acres, the final reported fire size. They do not represent a fire’s size when it was first reported. The comparison describes how often the satellite matched records of different final sizes."
-  },
-  {
-    "objectID": "tutorial.html#where-to-explore-next",
-    "href": "tutorial.html#where-to-explore-next",
-    "title": "Package Tutorial",
-    "section": "Where to explore next",
-    "text": "Where to explore next\nFirelink can also summarize whether satellite detections came before or after official discovery, group detections into satellite fires, identify places with recurring hot spots, and show how satellite fires were linked to wildfire records. The package reference describes the functions and assumptions for these analyses."
-  },
-  {
-    "objectID": "reference.html",
-    "href": "reference.html",
-    "title": "Package Reference",
-    "section": "",
-    "text": "Builds Utah wildfire analysis tables using the bundled FIRMS S-NPP JSON archive and current WFIGS incident and perimeter services.\n\nReturns: a dictionary with DataFrames named incidents, detections, sat_fires_snpp, incident_matches, links_snpp, and hotspot_cells, plus perimeter GeoJSON under perimeters.\nSaving: by default, tables stay in memory. Pass output_dir=\"results\" to save DataFrames as Parquet and perimeters as GeoJSON in that folder.\nNetwork: WFIGS and perimeter requests require an internet connection. FIRMS is bundled and is not downloaded during the build.\n\nimport firelink as fl\n\ntables = fl.build()\nincidents = tables[\"incidents\"]\n\n\n\nLoads saved build outputs into a dictionary. Pass the folder supplied to build(output_dir=...); omitting it searches upward for data/processed/ for compatibility with the project app and notebooks. Tables without saved files are skipped."
-  },
-  {
-    "objectID": "reference.html#build-the-project-tables",
-    "href": "reference.html#build-the-project-tables",
-    "title": "Package Reference",
-    "section": "",
-    "text": "Builds Utah wildfire analysis tables using the bundled FIRMS S-NPP JSON archive and current WFIGS incident and perimeter services.\n\nReturns: a dictionary with DataFrames named incidents, detections, sat_fires_snpp, incident_matches, links_snpp, and hotspot_cells, plus perimeter GeoJSON under perimeters.\nSaving: by default, tables stay in memory. Pass output_dir=\"results\" to save DataFrames as Parquet and perimeters as GeoJSON in that folder.\nNetwork: WFIGS and perimeter requests require an internet connection. FIRMS is bundled and is not downloaded during the build.\n\nimport firelink as fl\n\ntables = fl.build()\nincidents = tables[\"incidents\"]\n\n\n\nLoads saved build outputs into a dictionary. Pass the folder supplied to build(output_dir=...); omitting it searches upward for data/processed/ for compatibility with the project app and notebooks. Tables without saved files are skipped."
-  },
-  {
-    "objectID": "reference.html#load-and-clean-source-tables",
-    "href": "reference.html#load-and-clean-source-tables",
-    "title": "Package Reference",
-    "section": "Load and clean source tables",
-    "text": "Load and clean source tables\n\nload_firms(path=None) reads the bundled FIRMS archive JSON by default; pass a path to read another archive JSON.\nclean_incidents(raw) standardizes WFIGS incident records, parses times, and derives final-size categories.\nclean_detections(raw) standardizes FIRMS detections and derives UTC/local time and sensor fields.\nsize_class(acres) bins final reported acres into the project’s six size categories; SIZE_LABELS contains those category labels."
-  },
-  {
-    "objectID": "reference.html#group-detections-and-match-incidents",
-    "href": "reference.html#group-detections-and-match-incidents",
-    "title": "Package Reference",
-    "section": "Group detections and match incidents",
-    "text": "Group detections and match incidents\n\nlink_detections(detections, link_km=1.5, link_hours=72.0) returns group IDs, one per input detection. The data must contain lat, lon, and acq_utc columns.\nsummarize_satellite_fires(detections, id_col=\"sat_fire_id\") returns one summary row per satellite-fire ID in id_col.\nbuild_satellite_fires(detections, link_km=1.5, link_hours=72.0, id_col=\"sat_fire_id\") returns a copy of the detections with the group ID column and a summary DataFrame. Detections are linked when they are within both distance and time thresholds.\nperimeters_by_incident(geojson) returns a dictionary mapping normalized incident IDs to perimeter geometries. Multiple perimeter features for one incident are merged.\nmatch_fires_to_incidents(fires, detections, incidents, perimeters=None, id_col=\"sat_fire_id\", base_radius_km=2.0, size_radius_factor=2.0, max_radius_km=25.0, before_days=3.0, after_days=1.0, perimeter_buffer_km=1.0) returns candidate links and an incident-level summary. It matches satellite fires by spatial and temporal proximity, using perimeters when available and a size-adjusted radius otherwise. Positive sat_lead_hours means the satellite detection came first.\nfetch_wfigs_incidents(state=\"US-UT\", start=\"2015-01-01\", end_exclusive=\"2025-01-01\", categories=(\"WF\",), out_path=None, page_size=2000) retrieves WFIGS incident records for the selected state, discovery-date range, and incident categories. end_exclusive is not included; out_path, when supplied, also saves the downloaded records as JSON.\nfetch_perimeters(bbox=UTAH_POLYGON.bounds, start_year=2015, end_year=2024, out_path=None, simplify_deg=0.0005, page_size=100) retrieves fire perimeters within a bounding box and fire-year range. bbox is (min_lon, min_lat, max_lon, max_lat); out_path, when supplied, also saves the GeoJSON."
-  },
-  {
-    "objectID": "reference.html#summarize-results",
-    "href": "reference.html#summarize-results",
-    "title": "Package Reference",
-    "section": "Summarize results",
-    "text": "Summarize results\n\nwilson_interval(k, n, z=1.96) returns lower and upper Wilson score bounds for a proportion. The default z gives a 95% interval.\nrate_table(df, by, flag=\"matched\") counts rows and rows where flag is true within each group in by; it returns n, k, rate, lo, and hi columns.\nlead_time_table(df, by=None, col=\"sat_lead_hours\") summarizes the median, quartiles, and satellite-first share for the lead-time column, overall or by groups in by.\nrecurring_hotspots(detections, cell_km=0.75, min_years=3, min_days=8) returns a table of grid cells and a Boolean Series marking detections in recurring cells. A cell is recurring when it has detections on at least min_days days across at least min_years years.\nlabel_satellite_fires(fires, wildfire_links, recurring_fire_ids=None, id_col=\"sat_fire_id\") returns a label for each satellite fire: wildfire record, recurring hot spot, single pixel, or unmatched."
-  },
-  {
-    "objectID": "reference.html#geometry",
-    "href": "reference.html#geometry",
-    "title": "Package Reference",
-    "section": "Geometry",
-    "text": "Geometry\n\nhaversine_km(lat1, lon1, lat2, lon2) calculates great-circle distance in kilometers between points or arrays of points, using latitude and longitude in degrees.\nUTAH_POLYGON is the project’s Utah boundary geometry."
-  },
-  {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Firelink: Utah Wildfires & Satellite Detection (2015–2024)",
-    "section": "",
-    "text": "Firelink compares Utah wildfire records from 2015–2024 with thermal detections from NASA’s S-NPP satellite. We group nearby detections into satellite fires, match those groups to official incident records, and examine how match rates vary by final reported fire size and when satellite detections occur relative to official discovery.\nThe results describe matches under our spatial and timing rules. They do not confirm that every detection is a wildfire, or that every unmatched incident went unseen by all satellites."
-  },
-  {
-    "objectID": "index.html#overview",
-    "href": "index.html#overview",
-    "title": "Firelink: Utah Wildfires & Satellite Detection (2015–2024)",
-    "section": "",
-    "text": "Firelink compares Utah wildfire records from 2015–2024 with thermal detections from NASA’s S-NPP satellite. We group nearby detections into satellite fires, match those groups to official incident records, and examine how match rates vary by final reported fire size and when satellite detections occur relative to official discovery.\nThe results describe matches under our spatial and timing rules. They do not confirm that every detection is a wildfire, or that every unmatched incident went unseen by all satellites."
-  },
-  {
-    "objectID": "index.html#findings-at-a-glance",
-    "href": "index.html#findings-at-a-glance",
-    "title": "Firelink: Utah Wildfires & Satellite Detection (2015–2024)",
-    "section": "Findings at a glance",
-    "text": "Findings at a glance\n\n587 of 11,419 wildfire records (5.1%) had a matched satellite fire.\nMatch rates increased with final reported fire size: 0.5% for fires of 0.25 acres or less and 87% for fires over 1,000 acres.\nFor matched incidents, the satellite detection came first 18.6% of the time; median lead time was −1.8 hours."
-  },
-  {
-    "objectID": "index.html#explore-the-project",
-    "href": "index.html#explore-the-project",
-    "title": "Firelink: Utah Wildfires & Satellite Detection (2015–2024)",
-    "section": "Explore the project",
-    "text": "Explore the project\n\nTechnical Report — Data, methods, findings, limitations, and next steps.\nTutorial — Install Firelink and build the analysis tables.\nPackage Reference — Functions, parameters, and assumptions.\nInteractive App — Explore detection rates, lead times, and individual incidents.\nDataset and Data Dictionary — Sources, prepared tables, and rebuild instructions.\nGitHub Repository — Source code, notebooks, and project records."
-  },
-  {
-    "objectID": "index.html#how-it-fits-together",
-    "href": "index.html#how-it-fits-together",
-    "title": "Firelink: Utah Wildfires & Satellite Detection (2015–2024)",
-    "section": "How it fits together",
-    "text": "How it fits together\nThe firelink package acquires and prepares source data, groups satellite detections, and matches them to WFIGS incidents. The resulting tables support the technical report and the interactive app."
-  },
-  {
     "objectID": "report.html",
     "href": "report.html",
     "title": "FireLink Technical Report",
@@ -172,13 +53,132 @@
     "href": "report.html#references-and-reproducibility",
     "title": "FireLink Technical Report",
     "section": "7 References and Reproducibility",
-    "text": "7 References and Reproducibility\n\nNational Interagency Fire Center (NIFC). WFIGS Incident Locations, FeatureServer layer 0. Utah wildfire records retrieved 2026-12-13. Dataset service.\nNational Interagency Fire Center (NIFC). InterAgency Fire Perimeter History, FeatureServer layer 0. Utah fire perimeters retrieved 2026-12-13. Dataset service.\nNASA Fire Information for Resource Management System (FIRMS). Suomi NPP VIIRS 375 m Active Fire/Hotspot Data, Collection 2, standard archive, request 858649; Utah; 2015-01-01 through 2025-01-01 (end date excluded); JSON download added 2026-12-01. FIRMS archive download tool. See also the VIIRS Collection 2 Active Fire 375 m User Guide.\nNASA FIRMS. Terms of use.\nNational Interagency Fire Center (NIFC). WFIGS terms of use.\nProject links:\n\nGitHub repository: https://github.com/jamesebrandt/stat-386-final-project\nHosted Streamlit app: https://firelink.streamlit.app/\nPackage documentation: Package Reference\nExecuted walkthrough: Tutorial"
+    "text": "7 References and Reproducibility\n\nNational Interagency Fire Center (NIFC). WFIGS Incident Locations, FeatureServer layer 0. Utah wildfire records retrieved 2026-12-13. Dataset service.\nNational Interagency Fire Center (NIFC). InterAgency Fire Perimeter History, FeatureServer layer 0. Utah fire perimeters retrieved 2026-12-13. Dataset service.\nNASA Fire Information for Resource Management System (FIRMS). Suomi NPP VIIRS 375 m Active Fire/Hotspot Data, Collection 2, standard archive, request 858649; Utah; 2015-01-01 through 2025-01-01 (end date excluded); JSON download added 2026-12-01. FIRMS archive download tool. See also the VIIRS Collection 2 Active Fire 375 m User Guide.\nNASA FIRMS. Terms of use.\nNational Interagency Fire Center (NIFC). WFIGS terms of use.\nProject links:\n\nGitHub repository: https://github.com/jamesebrandt/stat-386-final-project\nFinal release: v1.0.0\nHosted Streamlit app: https://firelink.streamlit.app/\nPackage documentation: Package Reference\nExecuted walkthrough: Tutorial"
   },
   {
     "objectID": "report.html#contributions",
     "href": "report.html#contributions",
     "title": "FireLink Technical Report",
     "section": "8 Contributions",
-    "text": "8 Contributions\nBelow is a breakdown of the contributions each member made to this project, including how we used AI to assist us.\n\n8.1 AI usage\nWe used AI coding assistants throughout the project, mainly Anthropic’s Claude code and Google‘s Gemini. Each session was logged in the repositories records/sessions/ folder. Early use of AI was used to explore the data. Pull the wildfire records and show that the discovery size field is mostly software default, so we dropped that question. AI was also used to suggest and debug joining/matching methods and run a first test match between fire records and NASA FIRMS satellite detections with the placebo check for chance matches. Later in the project, we used AI to draft the firelink package, make exploratory figures, and grammar check our final report. It drafted a build of the Streamlit app and helped us to focus and clean the interface. We did not keep everything that it suggested. We dropped weather, prescribed burns, the newer satellites, and a predictive model to keep a scope focused. We made design and scope decisions ourselves and other details are recorded in the session notes.\n\n\n8.2 Contribution breakdown (augmented by AI as described above)\n\nJames Brandt: GitHub setup and organization, join/matching improvements, EDA, streamlit app\nAJ Lapicola: Data retrieval, package cleanup, documentation/tutorial\nJeremy Ng: initial join/matching logic, pilot/proof of concept EDA, final report writeup"
+    "text": "8 Contributions\nBelow is a breakdown of the contributions each member made to this project, including how we used AI to assist us.\n\n8.1 AI usage\nWe used AI coding assistants throughout the project, mainly Anthropic’s Claude Code and Google’s Gemini. Each session was logged in the repository’s records/sessions/ folder. Early on, we used AI to explore the data: it pulled the wildfire records and showed that the discovery-size field is mostly software defaults, so we dropped that question. AI was also used to suggest and debug joining/matching methods and to run a first test match between fire records and NASA FIRMS satellite detections, with a placebo check for chance matches. Later in the project, we used AI to draft the firelink package, make exploratory figures, and grammar check our final report. It drafted a build of the Streamlit app and helped us to focus and clean the interface. We did not keep everything that it suggested. We dropped weather, prescribed burns, the newer satellites, and a predictive model to keep the scope focused. We checked AI-assisted work with automated tests (29 passing), by recomputing reported numbers from the processed data, by checking the hosted app, and by following the tutorial in a fresh environment. We made the design and scope decisions ourselves; other details are recorded in the session notes.\n\n\n8.2 Contribution breakdown (augmented by AI as described above)\n\nJames Brandt: GitHub setup and organization, join/matching improvements, EDA, streamlit app\nAJ Lapicola: Data retrieval, package cleanup, documentation/tutorial\nJeremy Ng: initial join/matching logic, pilot/proof of concept EDA, final report writeup"
+  },
+  {
+    "objectID": "reference.html",
+    "href": "reference.html",
+    "title": "Package Reference",
+    "section": "",
+    "text": "Builds Utah wildfire analysis tables using the bundled FIRMS S-NPP JSON archive and current WFIGS incident and perimeter services.\n\nReturns: a dictionary with DataFrames named incidents, detections, sat_fires_snpp, incident_matches, links_snpp, and hotspot_cells, plus perimeter GeoJSON under perimeters.\nSaving: by default, tables stay in memory. Pass output_dir=\"results\" to save DataFrames as Parquet and perimeters as GeoJSON in that folder.\nNetwork: WFIGS and perimeter requests require an internet connection. FIRMS is bundled and is not downloaded during the build.\n\nimport firelink as fl\n\ntables = fl.build()\nincidents = tables[\"incidents\"]\n\n\n\nLoads saved build outputs into a dictionary. Pass the folder supplied to build(output_dir=...); omitting it searches upward for data/processed/ for compatibility with the project app and notebooks. Tables without saved files are skipped."
+  },
+  {
+    "objectID": "reference.html#build-the-project-tables",
+    "href": "reference.html#build-the-project-tables",
+    "title": "Package Reference",
+    "section": "",
+    "text": "Builds Utah wildfire analysis tables using the bundled FIRMS S-NPP JSON archive and current WFIGS incident and perimeter services.\n\nReturns: a dictionary with DataFrames named incidents, detections, sat_fires_snpp, incident_matches, links_snpp, and hotspot_cells, plus perimeter GeoJSON under perimeters.\nSaving: by default, tables stay in memory. Pass output_dir=\"results\" to save DataFrames as Parquet and perimeters as GeoJSON in that folder.\nNetwork: WFIGS and perimeter requests require an internet connection. FIRMS is bundled and is not downloaded during the build.\n\nimport firelink as fl\n\ntables = fl.build()\nincidents = tables[\"incidents\"]\n\n\n\nLoads saved build outputs into a dictionary. Pass the folder supplied to build(output_dir=...); omitting it searches upward for data/processed/ for compatibility with the project app and notebooks. Tables without saved files are skipped."
+  },
+  {
+    "objectID": "reference.html#load-and-clean-source-tables",
+    "href": "reference.html#load-and-clean-source-tables",
+    "title": "Package Reference",
+    "section": "Load and clean source tables",
+    "text": "Load and clean source tables\n\nload_firms(path=None) reads the bundled FIRMS archive JSON by default; pass a path to read another archive JSON.\nclean_incidents(raw) standardizes WFIGS incident records, parses times, and derives final-size categories.\nclean_detections(raw) standardizes FIRMS detections and derives UTC/local time and sensor fields.\nsize_class(acres) bins final reported acres into the project’s six size categories; SIZE_LABELS contains those category labels."
+  },
+  {
+    "objectID": "reference.html#group-detections-and-match-incidents",
+    "href": "reference.html#group-detections-and-match-incidents",
+    "title": "Package Reference",
+    "section": "Group detections and match incidents",
+    "text": "Group detections and match incidents\n\nlink_detections(detections, link_km=1.5, link_hours=72.0) returns group IDs, one per input detection. The data must contain lat, lon, and acq_utc columns.\nsummarize_satellite_fires(detections, id_col=\"sat_fire_id\") returns one summary row per satellite-fire ID in id_col.\nbuild_satellite_fires(detections, link_km=1.5, link_hours=72.0, id_col=\"sat_fire_id\") returns a copy of the detections with the group ID column and a summary DataFrame. Detections are linked when they are within both distance and time thresholds.\nperimeters_by_incident(geojson) returns a dictionary mapping normalized incident IDs to perimeter geometries. Multiple perimeter features for one incident are merged.\nmatch_fires_to_incidents(fires, detections, incidents, perimeters=None, id_col=\"sat_fire_id\", base_radius_km=2.0, size_radius_factor=2.0, max_radius_km=25.0, before_days=3.0, after_days=1.0, perimeter_buffer_km=1.0) returns candidate links and an incident-level summary. It matches satellite fires by spatial and temporal proximity, using perimeters when available and a size-adjusted radius otherwise. Positive sat_lead_hours means the satellite detection came first.\nfetch_wfigs_incidents(state=\"US-UT\", start=\"2015-01-01\", end_exclusive=\"2025-01-01\", categories=(\"WF\",), out_path=None, page_size=2000) retrieves WFIGS incident records for the selected state, discovery-date range, and incident categories. end_exclusive is not included; out_path, when supplied, also saves the downloaded records as JSON.\nfetch_perimeters(bbox=UTAH_POLYGON.bounds, start_year=2015, end_year=2024, out_path=None, simplify_deg=0.0005, page_size=100) retrieves fire perimeters within a bounding box and fire-year range. bbox is (min_lon, min_lat, max_lon, max_lat); out_path, when supplied, also saves the GeoJSON."
+  },
+  {
+    "objectID": "reference.html#summarize-results",
+    "href": "reference.html#summarize-results",
+    "title": "Package Reference",
+    "section": "Summarize results",
+    "text": "Summarize results\n\nwilson_interval(k, n, z=1.96) returns lower and upper Wilson score bounds for a proportion. The default z gives a 95% interval.\nrate_table(df, by, flag=\"matched\") counts rows and rows where flag is true within each group in by; it returns n, k, rate, lo, and hi columns.\nlead_time_table(df, by=None, col=\"sat_lead_hours\") summarizes the median, quartiles, and satellite-first share for the lead-time column, overall or by groups in by.\nrecurring_hotspots(detections, cell_km=0.75, min_years=3, min_days=8) returns a table of grid cells and a Boolean Series marking detections in recurring cells. A cell is recurring when it has detections on at least min_days days across at least min_years years.\nlabel_satellite_fires(fires, wildfire_links, recurring_fire_ids=None, id_col=\"sat_fire_id\") returns a label for each satellite fire: wildfire record, recurring hot spot, single pixel, or unmatched."
+  },
+  {
+    "objectID": "reference.html#geometry",
+    "href": "reference.html#geometry",
+    "title": "Package Reference",
+    "section": "Geometry",
+    "text": "Geometry\n\nhaversine_km(lat1, lon1, lat2, lon2) calculates great-circle distance in kilometers between points or arrays of points, using latitude and longitude in degrees.\nUTAH_POLYGON is the project’s Utah boundary geometry."
+  },
+  {
+    "objectID": "tutorial.html",
+    "href": "tutorial.html",
+    "title": "Package Tutorial",
+    "section": "",
+    "text": "Firelink connects NASA S-NPP satellite detections with official Utah wildfire records. In this walkthrough, you will install the package in a new Python project, build the analysis tables, and calculate how often a satellite fire was matched to a wildfire record in each final-size category.\nThe build uses a bundled NASA FIRMS archive and requests current WFIGS incident and fire-perimeter data, so an internet connection is required. Since those online sources can change, results may differ slightly when you rebuild the tables later."
+  },
+  {
+    "objectID": "tutorial.html#start-in-a-python-project",
+    "href": "tutorial.html#start-in-a-python-project",
+    "title": "Package Tutorial",
+    "section": "1. Start in a Python project",
+    "text": "1. Start in a Python project\nRun the commands below from a project managed by uv. If you already have one, open a terminal in its folder. If not, create one like this:\nuv init wildfire-analysis\ncd wildfire-analysis\nInstall Git if it is not already available. This project is separate from the Firelink source repository; uv add will record Firelink as a dependency here."
+  },
+  {
+    "objectID": "tutorial.html#install-firelink-from-github",
+    "href": "tutorial.html#install-firelink-from-github",
+    "title": "Package Tutorial",
+    "section": "2. Install Firelink from GitHub",
+    "text": "2. Install Firelink from GitHub\nAdd the package from the project’s public GitHub repository:\nuv add \"git+https://github.com/jamesebrandt/stat-386-final-project\" --tag v1.0.0\nuv fetches the v1.0.0 tag, builds the package using its pyproject.toml, installs it in this project’s environment, and records the dependency in the project’s pyproject.toml and uv.lock. The repository name is stat-386-final-project; the Python package name used in imports is firelink.\nYou can check that the import works:\nuv run python -c \"import firelink; print(firelink.__version__)\""
+  },
+  {
+    "objectID": "tutorial.html#build-the-analysis-tables",
+    "href": "tutorial.html#build-the-analysis-tables",
+    "title": "Package Tutorial",
+    "section": "3. Build the analysis tables",
+    "text": "3. Build the analysis tables\nImport the package using its Python name, firelink. fl.build() is a convenience function that runs several package steps: it reads the bundled FIRMS archive, requests WFIGS wildfire records and mapped fire perimeters, cleans the inputs, groups nearby satellite pixels into satellite fires, and matches those groups to incident records. You can also call the package functions for these steps individually when you want more control; see the package reference.\n\nimport firelink as fl\n\ntables = fl.build()\nincidents = tables[\"incidents\"]\nmatches = tables[\"incident_matches\"]\n\nprint(f\"Wildfire records: {len(incidents):,}\")\nprint(f\"Records with a satellite match: {matches['matched'].sum():,}\")\n\n[firelink] requesting WFIGS wildfire records\n[firelink] requesting fire perimeters\n[firelink] cleaning incidents\n[firelink] cleaning detections\n[firelink] building satellite fires\n[firelink] matching\n[firelink] snpp: 587 of 11,419 records matched\n[firelink] done\nWildfire records: 11,419\nRecords with a satellite match: 587\n\n\ntables is a dictionary. Its values include pandas DataFrames such as incidents, detections, sat_fires_snpp, and incident_matches, plus perimeter GeoJSON under perimeters. The build returns these in memory; it does not write files unless you pass an output_dir."
+  },
+  {
+    "objectID": "tutorial.html#calculate-match-rates-by-final-fire-size",
+    "href": "tutorial.html#calculate-match-rates-by-final-fire-size",
+    "title": "Package Tutorial",
+    "section": "4. Calculate match rates by final fire size",
+    "text": "4. Calculate match rates by final fire size\nThe incident table has one row per WFIGS wildfire record. The match table has one row per incident and records whether a satellite fire was matched. Join them by incident_id, then ask Firelink for a rate table:\n\nby_size = incidents.merge(\n    matches,\n    on=\"incident_id\",\n    validate=\"one_to_one\",\n)\n\n# Exclude records whose final reported size is missing from the size comparison.\nby_size_known = by_size.dropna(subset=[\"size_class\"])\nrates = fl.rate_table(by_size_known, \"size_class\")\nrates[[\"n\", \"k\", \"rate\", \"lo\", \"hi\"]]\n\n\n\n\n\n\n\n\nn\nk\nrate\nlo\nhi\n\n\nsize_class\n\n\n\n\n\n\n\n\n\n≤0.25 ac\n7370\n39\n0.005292\n0.003874\n0.007225\n\n\n0.25–1 ac\n1504\n19\n0.012633\n0.008102\n0.019647\n\n\n1–10 ac\n1431\n113\n0.078966\n0.066093\n0.094093\n\n\n10–100 ac\n586\n132\n0.225256\n0.193284\n0.260806\n\n\n100–1,000 ac\n292\n160\n0.547945\n0.490605\n0.604040\n\n\n1,000+ ac\n141\n123\n0.872340\n0.807228\n0.917702\n\n\n\n\n\n\n\nThe output has one row per size category:\n\nn is the number of wildfire records in the category.\nk is the number with a matched satellite fire.\nrate is k / n.\nlo and hi are the lower and upper bounds of a 95% Wilson interval for that rate.\n\nThese categories use final_acres, the final reported fire size. They do not represent a fire’s size when it was first reported. The comparison describes how often the satellite matched records of different final sizes."
+  },
+  {
+    "objectID": "tutorial.html#where-to-explore-next",
+    "href": "tutorial.html#where-to-explore-next",
+    "title": "Package Tutorial",
+    "section": "Where to explore next",
+    "text": "Where to explore next\nFirelink can also summarize whether satellite detections came before or after official discovery, group detections into satellite fires, identify places with recurring hot spots, and show how satellite fires were linked to wildfire records. The package reference describes the functions and assumptions for these analyses."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Firelink: Utah Wildfires & Satellite Detection (2015–2024)",
+    "section": "",
+    "text": "Firelink compares Utah wildfire records from 2015–2024 with thermal detections from NASA’s S-NPP satellite. We group nearby detections into satellite fires, match those groups to official incident records, and examine how match rates vary by final reported fire size and when satellite detections occur relative to official discovery.\nThe results describe matches under our spatial and timing rules. They do not confirm that every detection is a wildfire, or that every unmatched incident went unseen by all satellites."
+  },
+  {
+    "objectID": "index.html#overview",
+    "href": "index.html#overview",
+    "title": "Firelink: Utah Wildfires & Satellite Detection (2015–2024)",
+    "section": "",
+    "text": "Firelink compares Utah wildfire records from 2015–2024 with thermal detections from NASA’s S-NPP satellite. We group nearby detections into satellite fires, match those groups to official incident records, and examine how match rates vary by final reported fire size and when satellite detections occur relative to official discovery.\nThe results describe matches under our spatial and timing rules. They do not confirm that every detection is a wildfire, or that every unmatched incident went unseen by all satellites."
+  },
+  {
+    "objectID": "index.html#findings-at-a-glance",
+    "href": "index.html#findings-at-a-glance",
+    "title": "Firelink: Utah Wildfires & Satellite Detection (2015–2024)",
+    "section": "Findings at a glance",
+    "text": "Findings at a glance\n\n587 of 11,419 wildfire records (5.1%) had a matched satellite fire.\nMatch rates increased with final reported fire size: 0.5% for fires of 0.25 acres or less and 87% for fires over 1,000 acres.\nFor matched incidents, the satellite detection came first 18.6% of the time; median lead time was −1.8 hours."
+  },
+  {
+    "objectID": "index.html#explore-the-project",
+    "href": "index.html#explore-the-project",
+    "title": "Firelink: Utah Wildfires & Satellite Detection (2015–2024)",
+    "section": "Explore the project",
+    "text": "Explore the project\n\nTechnical Report — Data, methods, findings, limitations, and next steps.\nTutorial — Install Firelink and build the analysis tables.\nPackage Reference — Functions, parameters, and assumptions.\nInteractive App — Explore detection rates, lead times, and individual incidents.\nDataset and Data Dictionary — Sources, prepared tables, and rebuild instructions.\nGitHub Repository — Source code, notebooks, and project records.\nFinal release: v1.0.0 — The tagged version of the package and data this site describes."
+  },
+  {
+    "objectID": "index.html#how-it-fits-together",
+    "href": "index.html#how-it-fits-together",
+    "title": "Firelink: Utah Wildfires & Satellite Detection (2015–2024)",
+    "section": "How it fits together",
+    "text": "How it fits together\nThe firelink package acquires and prepares source data, groups satellite detections, and matches them to WFIGS incidents. The resulting tables support the technical report and the interactive app."
   }
 ]

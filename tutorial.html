@@ -80,7 +80,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-574f58f4068bb8f43535e6e9c10c5508.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-6a2b564723c042b0e428f357d9a015bd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -181,7 +181,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#calculate-match-rates-by-final-fire-size" id="toc-calculate-match-rates-by-final-fire-size" class="nav-link" data-scroll-target="#calculate-match-rates-by-final-fire-size">4. Calculate match rates by final fire size</a></li>
   <li><a href="#where-to-explore-next" id="toc-where-to-explore-next" class="nav-link" data-scroll-target="#where-to-explore-next">Where to explore next</a></li>
   </ul>
-<div class="toc-actions"><ul><li><a href="https://github.com/jamesebrandt/stat-386-final-project/blob/main/tutorial.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/jamesebrandt/stat-386-final-project/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+<div class="toc-actions"><ul><li><a href="https://github.com/jamesebrandt/stat-386-final-project/blob/main/website/tutorial.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/jamesebrandt/stat-386-final-project/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -226,7 +226,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="build-the-analysis-tables" class="level2">
 <h2 class="anchored" data-anchor-id="build-the-analysis-tables">3. Build the analysis tables</h2>
 <p>Import the package using its Python name, <code>firelink</code>. <code>fl.build()</code> is a convenience function that runs several package steps: it reads the bundled FIRMS archive, requests WFIGS wildfire records and mapped fire perimeters, cleans the inputs, groups nearby satellite pixels into satellite fires, and matches those groups to incident records. You can also call the package functions for these steps individually when you want more control; see the <a href="./reference.html">package reference</a>.</p>
-<div id="18c3bf48" class="cell" data-execution_count="1">
+<div id="56f8cc44" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> firelink <span class="im">as</span> fl</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>tables <span class="op">=</span> fl.build()</span>
@@ -253,7 +253,7 @@ Records with a satellite match: 587</code></pre>
 <section id="calculate-match-rates-by-final-fire-size" class="level2">
 <h2 class="anchored" data-anchor-id="calculate-match-rates-by-final-fire-size">4. Calculate match rates by final fire size</h2>
 <p>The incident table has one row per WFIGS wildfire record. The match table has one row per incident and records whether a satellite fire was matched. Join them by <code>incident_id</code>, then ask Firelink for a rate table:</p>
-<div id="64833263" class="cell" data-execution_count="2">
+<div id="70eefbfd" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>by_size <span class="op">=</span> incidents.merge(</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    matches,</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    on<span class="op">=</span><span class="st">"incident_id"</span>,</span>
@@ -767,7 +767,7 @@ Records with a satellite match: 587</code></pre>
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/jamesebrandt/stat-386-final-project/blob/main/tutorial.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/jamesebrandt/stat-386-final-project/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/jamesebrandt/stat-386-final-project/blob/main/website/tutorial.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/jamesebrandt/stat-386-final-project/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with Quarto</p>
 </div>
