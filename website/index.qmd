@@ -23,6 +23,7 @@ The results describe matches under our spatial and timing rules. They do not con
 - [Interactive App](https://firelink.streamlit.app/) — Explore detection rates, lead times, and individual incidents.
 - [Dataset and Data Dictionary](https://github.com/jamesebrandt/stat-386-final-project/blob/main/data/README.md) — Sources, prepared tables, and rebuild instructions.
 - [GitHub Repository](https://github.com/jamesebrandt/stat-386-final-project) — Source code, notebooks, and project records.
+- [Final release: v1.0.0](https://github.com/jamesebrandt/stat-386-final-project/releases/tag/v1.0.0) — The tagged version of the package and data this site describes.
 
 ## How it fits together
 

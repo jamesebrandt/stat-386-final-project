@@ -2,7 +2,7 @@
 
 **TL;DR:** Firelink compares Utah WFIGS wildfire records from 2015–2024 with NASA FIRMS S-NPP detections, grouping pixels into satellite fires and matching them to records. The package, analysis, report draft, tutorial, and Streamlit app are in place; final package and published-site checks remain before the Dec 16 submission.
 
-Last updated: 2026-12-14. Rules for changes and merging: `AGENTS.md`.
+Last updated: 2026-12-15. Rules for changes and merging: `AGENTS.md`.
 Group: James Brandt, AJ Lapicola, Jeremy Ng. Proposal: [Google Doc](https://docs.google.com/document/d/1_kJMSFQgjDgFPoTJYDHm54TkO1dlX2RLR9wVYBFjp7k/edit?tab=t.0) (group members only).
 Nothing here is a group decision unless it says so.
 
@@ -66,7 +66,9 @@ Figures: `notebooks/02_satellite_fire_eda.ipynb` and `notebooks/figures/`.
 - [x] Fresh-folder package install and tutorial walkthrough completed successfully (AJ, 2026-12-14).
 - [x] Update the tutorial's install tag and related package references to the final release, then verify the tagged install.
 - [x] Re-render the complete site and publish the current build to `gh-pages`.
-- [x] Live build completed with current WFIGS and perimeter sources on 2026-12-13; fresh `uv sync` and `uv run pytest` passed in a new worktree on 2026-12-14 (19 tests).
+- [ ] Re-render and publish once more for the 2026-12-15 site fixes ("View source" links, v1.0.0 release link,
+      AI paragraph). See `records/sessions/2026-12-15-site-fixes.md` for two render gotchas.
+- [x] Live build completed with current WFIGS and perimeter sources on 2026-12-13; fresh `uv sync` and `uv run pytest` passed in a new worktree on 2026-12-14 (19 tests); 29 tests pass on `main` (2026-12-15).
 - [x] Tag the final release and identify its tag or commit in the final submission.
 - [x] **Dec 16:** review the published site, verify access and links, then submit its URL.
 

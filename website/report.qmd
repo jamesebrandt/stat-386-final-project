@@ -138,6 +138,7 @@ Further work could test how sensitive the match rates are to changes in the clus
 - National Interagency Fire Center (NIFC). [WFIGS terms of use](https://www.arcgis.com/sharing/rest/content/items/b4402f7887ca4ea9a6189443f220ef28/info/metadata/metadata.xml?format=default&output=html).
 - **Project links:**
   - GitHub repository: <https://github.com/jamesebrandt/stat-386-final-project>
+  - Final release: [v1.0.0](https://github.com/jamesebrandt/stat-386-final-project/releases/tag/v1.0.0)
   - Hosted Streamlit app: <https://firelink.streamlit.app/>
   - Package documentation: [Package Reference](reference.qmd)
   - Executed walkthrough: [Tutorial](tutorial.qmd)
@@ -148,7 +149,7 @@ Below is a breakdown of the contributions each member made to this project, incl
 
 ### AI usage
 
-We used AI coding assistants throughout the project, mainly Anthropic’s Claude code and Google‘s Gemini. Each session was logged in the repositories records/sessions/ folder. Early use of AI was used to explore the data. Pull the wildfire records and show that the discovery size field is mostly software default, so we dropped that question. AI was also used to suggest and debug joining/matching methods and run a first test match between fire records and NASA FIRMS satellite detections with the placebo check for chance matches. Later in the project, we used AI to draft the firelink package, make exploratory figures, and grammar check our final report. It drafted a build of the Streamlit app and helped us to focus and clean the interface. We did not keep everything that it suggested. We dropped weather, prescribed burns, the newer satellites, and a predictive model to keep a scope focused. We made design and scope decisions ourselves and other details are recorded in the session notes.
+We used AI coding assistants throughout the project, mainly Anthropic’s Claude Code and Google’s Gemini. Each session was logged in the repository’s `records/sessions/` folder. Early on, we used AI to explore the data: it pulled the wildfire records and showed that the discovery-size field is mostly software defaults, so we dropped that question. AI was also used to suggest and debug joining/matching methods and to run a first test match between fire records and NASA FIRMS satellite detections, with a placebo check for chance matches. Later in the project, we used AI to draft the firelink package, make exploratory figures, and grammar check our final report. It drafted a build of the Streamlit app and helped us to focus and clean the interface. We did not keep everything that it suggested. We dropped weather, prescribed burns, the newer satellites, and a predictive model to keep the scope focused. We checked AI-assisted work with automated tests (29 passing), by recomputing reported numbers from the processed data, by checking the hosted app, and by following the tutorial in a fresh environment. We made the design and scope decisions ourselves; other details are recorded in the session notes.
 
 ### **Contribution breakdown (augmented by AI as described above)**
   - James Brandt: GitHub setup and organization, join/matching improvements, EDA, streamlit app
